@@ -1,0 +1,149 @@
+== CLASSES by total cyclomatic (WMC) ==
+class                                          NCSS   WMC  maxCC  sumCog
+engine/GameSession                              373   153     16     100
+ui/GameView                                     361   128     39     131
+entity/Player                                   186    85     10      52
+gen/RoomDecorator                               138    79     10      71
+entity/MonsterAi                                179    77     22      76
+ui/TitleScreen                                  224    74     15      59
+engine/UseItemCommand                           166    72     14      47
+world/Floor                                     139    72      6      59
+ui/TileRenderer                                 342    69     18      29
+quest/Conversations                             163    60     11      35
+entity/Creature                                 103    53      9      16
+ui/audio/AudioPlayer                             86    53     21      21
+persist/LifetimeStats                           129    48     15      24
+engine/Examiner                                  72    45     14      25
+effect/EffectManager                            106    44     13      25
+world/Room                                       98    43      6      22
+item/Inventory                                   67    39      7      21
+item/ItemGenerator                               71    39      9      21
+gen/CorridorCarver                               85    38      8      59
+ui/InputMapper                                    9    38     32       1
+combat/Combat                                    65    36     19      40
+app/HallsApp                                    116    35      5      21
+engine/MoveCommand                               81    35     20      34
+engine/TurnScheduler                             57    35     10      20
+engine/FloorContents                             68    33      4      18
+entity/Monster                                   76    33      3       8
+gen/MonsterPopulator                             61    32     11      40
+engine/Traps                                     75    31     15      24
+world/Pathfinder                                 80    31     13      46
+persist/SaveStore                                68    30      5      20
+total WMC 2687 classes 125
+
+== METHODS cyclomatic >= 10 ==
+  39 ui/GameView.keyPressed(KeyCode)
+  32 ui/InputMapper.fromKey(KeyCode)
+  26 ui/GameView.drawMap()
+  22 entity/MonsterAi.takeTurn(Monster, GameSession)
+  21 ui/audio/AudioPlayer.soundFor(GameEvent)
+  20 engine/MoveCommand.execute(GameSession)
+  20 engine/CommandCodec.decode(String)
+  19 combat/Combat.attackWith(GameSession, Creature, Creature, AttackProfile, boolean)
+  18 ui/TileRenderer.drawTerrain(GraphicsContext, Terrain, double, double, double, int, boolean)
+  17 ui/GameView.refresh()
+  17 progression/AchievementTracker.check(GameSession)
+  16 world/FloorParser.parse(String, int, String[])
+  16 gen/FloorValidator.validate(Floor, boolean)
+  16 engine/GameSession.killMonster(Monster, Creature)
+  15 ui/audio/Synth.tone(float[], int, int, double, double, Wave, double, double)
+  15 ui/TitleScreen.keyPressed(KeyCode)
+  15 persist/LifetimeStats.apply(String, long)
+  15 gen/LootPlacer.place(Floor, FloorContents, Rng)
+  15 entity/MonsterAi.hunt(Monster, GameSession, Rng, boolean)
+  15 engine/Traps.trigger(GameSession, Trap)
+  14 engine/UseItemCommand.drink(GameSession, Player, Potion)
+  14 engine/Examiner.describe(GameSession, Position)
+  13 world/Pathfinder.findPath(FloorView, Position, Position, boolean, Predicate<Position>)
+  13 world/FieldOfView.castLight(FloorView, Position, int, int, double, double, int, Set<Position>)
+  13 engine/Examiner.describeMonster(Monster)
+  13 effect/EffectManager.apply(EffectType, int, int)
+  13 combat/CombatResolver.resolve(Creature, Creature, AttackProfile, Rng)
+  12 ui/TitleScreen.draw()
+  12 ui/TileRenderer.drawItem(GraphicsContext, ItemCategory, double, double, double)
+  12 engine/WandZapper.zap(GameSession, Wand)
+  12 engine/UseItemCommand.execute(GameSession)
+  12 combat/Combat.report(GameSession, Creature, Creature, AttackProfile, AttackResult, boolean)
+  11 quest/Conversations.talk(GameSession, Npc)
+  11 gen/MonsterPopulator.populate(Floor, Rng, int)
+  11 engine/Hazards.tick(GameSession)
+  11 engine/Examiner.describeNpc(Npc)
+  10 ui/TitleScreen.keyTyped(String)
+  10 gen/RoomDecorator.placeStairs(Floor, Room, Terrain, Rng)
+  10 gen/MonsterPopulator.candidateSpots(Floor)
+  10 entity/Player.tickHunger()
+  10 entity/MonsterAi.flee(Monster, GameSession, Rng)
+  10 engine/TurnScheduler.runUntil(Actor, GameSession)
+  10 engine/GameSession.changeFloor(int)
+  10 engine/AsciiRenderer.render(FloorView, Position, boolean, Map<Position, Character>)
+  10 app/ReplayTool.run(String[], PrintStream)
+methods 1117 CC>10: 36 CC>=20: 7 mean 2.50
+
+== METHODS cognitive >= 15 ==
+  34 ui/GameView.drawMap()
+  30 ui/GameView.keyPressed(KeyCode)
+  28 world/FieldOfView.castLight(FloorView, Position, int, int, double, double, int, Set<Position>)
+  27 ui/GameView.refresh()
+  26 entity/MonsterAi.takeTurn(Monster, GameSession)
+  24 engine/MoveCommand.execute(GameSession)
+  22 engine/GameSession.killMonster(Monster, Creature)
+  21 world/Pathfinder.findPath(FloorView, Position, Position, boolean, Predicate<Position>)
+  20 gen/MonsterPopulator.populate(Floor, Rng, int)
+  20 gen/LootPlacer.place(Floor, FloorContents, Rng)
+  19 progression/AchievementTracker.check(GameSession)
+  19 gen/FloorValidator.validate(Floor, boolean)
+  19 combat/Combat.report(GameSession, Creature, Creature, AttackProfile, AttackResult, boolean)
+  19 combat/Combat.attackWith(GameSession, Creature, Creature, AttackProfile, boolean)
+  18 world/FloorParser.parse(String, int, String[])
+  18 gen/CorridorCarver.spanningTree(List<Room>)
+  17 engine/StairsCommand.execute(GameSession)
+  16 ui/audio/Synth.tone(float[], int, int, double, double, Wave, double, double)
+  16 ui/TitleScreen.draw()
+
+== DESIGN SMELLS ==
+app/HallsApp:38 [TooManyMethods] This class has too many methods, consider refactoring it.
+effect/EffectManager:16 [TooManyMethods] This class has too many methods, consider refactoring it.
+effect/EffectType:9 [DataClass] The class 'EffectType' is suspected to be a Data Class (WOC=20.000%, NOPA=1, NOAM=4, WMC=6)
+effect/StatusEffect:8 [DataClass] The class 'StatusEffect' is suspected to be a Data Class (WOC=28.571%, NOPA=0, NOAM=5, WMC=11)
+engine/Difficulty:7 [DataClass] The class 'Difficulty' is suspected to be a Data Class (WOC=22.222%, NOPA=0, NOAM=7, WMC=12)
+engine/FloorContents:19 [TooManyMethods] This class has too many methods, consider refactoring it.
+engine/GameRules:6 [DataClass] The class 'GameRules' is suspected to be a Data Class (WOC=0.000%, NOPA=7, NOAM=0, WMC=1)
+engine/GameSession:1 [ExcessiveImports] A high number of imports can indicate a high degree of coupling within an object.
+engine/GameSession:1 [CouplingBetweenObjects] A value of 40 may denote a high amount of coupling within the class (threshold: 20)
+engine/GameSession:56 [GodClass] Possible God Class (WMC=153, ATFD=17, TCC=14.654%)
+engine/GameSession:56 [TooManyMethods] This class has too many methods, consider refactoring it.
+engine/RunStats:11 [TooManyMethods] This class has too many methods, consider refactoring it.
+engine/TurnScheduler:14 [TooManyMethods] This class has too many methods, consider refactoring it.
+entity/Creature:18 [TooManyMethods] This class has too many methods, consider refactoring it.
+entity/Monster:13 [TooManyMethods] This class has too many methods, consider refactoring it.
+entity/MonsterAi:32 [GodClass] Possible God Class (WMC=77, ATFD=21, TCC=0.000%)
+entity/MonsterAi:32 [TooManyMethods] This class has too many methods, consider refactoring it.
+entity/MonsterType:18 [DataClass] The class 'MonsterType' is suspected to be a Data Class (WOC=22.222%, NOPA=0, NOAM=14, WMC=22)
+entity/Npc:21 [DataClass] The class 'Role' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=4, WMC=5)
+entity/Player:25 [TooManyMethods] This class has too many methods, consider refactoring it.
+gen/RoomDecorator:22 [GodClass] Possible God Class (WMC=79, ATFD=23, TCC=0.000%)
+gen/RoomDecorator:22 [TooManyMethods] This class has too many methods, consider refactoring it.
+item/Armor:14 [DataClass] The class 'Kind' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=5, WMC=6)
+item/Inventory:13 [TooManyMethods] This class has too many methods, consider refactoring it.
+item/Item:10 [TooManyMethods] This class has too many methods, consider refactoring it.
+item/ItemGenerator:1 [CouplingBetweenObjects] A value of 27 may denote a high amount of coupling within the class (threshold: 20)
+item/ItemGenerator:11 [TooManyMethods] This class has too many methods, consider refactoring it.
+item/Wand:20 [DataClass] The class 'Kind' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=4, WMC=5)
+item/Weapon:16 [DataClass] The class 'Kind' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=7, WMC=8)
+persist/LifetimeStats:16 [GodClass] Possible God Class (WMC=48, ATFD=8, TCC=27.143%)
+persist/LifetimeStats:16 [TooManyMethods] This class has too many methods, consider refactoring it.
+persist/SaveStore:23 [TooManyMethods] This class has too many methods, consider refactoring it.
+quest/Conversations:26 [TooManyMethods] This class has too many methods, consider refactoring it.
+quest/Quest:17 [DataClass] The class 'Id' is suspected to be a Data Class (WOC=0.000%, NOPA=0, NOAM=4, WMC=5)
+quest/QuestLog:18 [TooManyMethods] This class has too many methods, consider refactoring it.
+ui/GameView:1 [ExcessiveImports] A high number of imports can indicate a high degree of coupling within an object.
+ui/GameView:1 [CouplingBetweenObjects] A value of 34 may denote a high amount of coupling within the class (threshold: 20)
+ui/GameView:55 [TooManyMethods] This class has too many methods, consider refactoring it.
+ui/TileRenderer:27 [GodClass] Possible God Class (WMC=69, ATFD=87, TCC=6.842%)
+ui/TileRenderer:27 [TooManyMethods] This class has too many methods, consider refactoring it.
+ui/TitleScreen:25 [TooManyMethods] This class has too many methods, consider refactoring it.
+world/Floor:14 [GodClass] Possible God Class (WMC=72, ATFD=7, TCC=13.306%)
+world/Floor:14 [TooManyMethods] This class has too many methods, consider refactoring it.
+world/Room:16 [TooManyMethods] This class has too many methods, consider refactoring it.
+world/Zone:11 [DataClass] The class 'Zone' is suspected to be a Data Class (WOC=21.053%, NOPA=0, NOAM=15, WMC=27)

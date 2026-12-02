@@ -1,0 +1,63 @@
+analysis errors: 0 missing classes: 0
+classes analyzed: 172 total bugs: 48 P1: None P2: 48 P3: None
+
+BY CATEGORY: {'MALICIOUS_CODE': 21, 'BAD_PRACTICE': 24, 'STYLE': 3}
+
+BY TYPE:
+   24  BAD_PRACTICE   CT_CONSTRUCTOR_THROW
+   12  MALICIOUS_CODE EI_EXPOSE_REP
+    6  MALICIOUS_CODE EI_EXPOSE_REP2
+    3  MALICIOUS_CODE MS_PKGPROTECT
+    1  STYLE          DCN_NULLPOINTER_EXCEPTION
+    1  STYLE          IM_BAD_CHECK_FOR_ODD
+    1  STYLE          ICAST_IDIV_CAST_TO_DOUBLE
+
+ALL (priority, rank, category, type, location:line):
+  Medium r13 STYLE          IM_BAD_CHECK_FOR_ODD                 gen.RoomDecorator.paintPillars:156
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 effect.StatusEffect.<init>:20
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 engine.GameSession.<init>:105
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 engine.GameSession.<init>:92
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 engine.MessageLog.<init>:37
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 entity.Creature.<init>:36
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 entity.Monster.<init>:44
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 entity.Npc.<init>:84
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 entity.Npc.<init>:94
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Armor.<init>:74
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Food.<init>:58
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Inventory.<init>:23
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Inventory.<init>:31
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Item.<init>:19
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Potion.<init>:62
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.QuestItem.<init>:36
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Scroll.<init>:57
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.ThrownWeapon.<init>:64
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Wand.<init>:74
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 item.Weapon.<init>:96
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 quest.Quest.<init>:77
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 ui.GameView.<init>:123
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 world.Floor.<init>:37
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 world.Room.<init>:52
+  Medium r16 BAD_PRACTICE   CT_CONSTRUCTOR_THROW                 world.Trap.<init>:55
+  Medium r17 STYLE          DCN_NULLPOINTER_EXCEPTION            engine.CommandCodec.decode:48
+  Medium r17 STYLE          ICAST_IDIV_CAST_TO_DOUBLE            ui.SymbolLegend.draw:136
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        engine.GameSession.companion.companion:392
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        engine.GameSession.currentFloor.floor:776
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        engine.GameSession.floor.floor:771
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        engine.GameSession.messages.log:821
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        engine.GameSession.player.player:761
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        engine.GameSession.scheduler.scheduler:811
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        engine.GameSession.stats.stats:459
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        entity.Creature.effects.effects:204
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        entity.Player.inventory.inventory:158
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        entity.Player.weapon.weapon:163
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        entity.Player.wornArmor.armor:168
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP                        ui.TitleScreen.root.root:116
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP2                       app.HallsApp.start.stage:52
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP2                       entity.Player.setWeapon.weapon:180
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP2                       entity.Player.setWornArmor.armor:192
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP2                       ui.GameView.<init>.session:120
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP2                       ui.TitleScreen.<init>.achievements:96
+  Medium r18 MALICIOUS_CODE EI_EXPOSE_REP2                       ui.TitleScreen.<init>.scores:102
+  Medium r18 MALICIOUS_CODE MS_PKGPROTECT                        gen.FixedLayouts.ATRIUM:14
+  Medium r18 MALICIOUS_CODE MS_PKGPROTECT                        gen.FixedLayouts.ORIENTATION:62
+  Medium r18 MALICIOUS_CODE MS_PKGPROTECT                        gen.FixedLayouts.SANCTUM:37

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.17.0" timestamp="2026-12-02T13:26:18.826">
+<file name="src/main/java/edu/towson/cosc442/halls7800/app/HallsApp.java">
+<violation beginline="198" endline="200" begincolumn="11" endcolumn="10" rule="EmptyCatchBlock" ruleset="Error Prone" package="edu.towson.cosc442.halls7800.app" class="HallsApp" method="recordAchievements" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#emptycatchblock" priority="3">
+Avoid empty catch blocks
+</violation>
+</file>
+<file name="src/main/java/edu/towson/cosc442/halls7800/entity/MonsterAi.java">
+<violation beginline="238" endline="238" begincolumn="72" endcolumn="75" rule="UnusedFormalParameter" ruleset="Best Practices" package="edu.towson.cosc442.halls7800.entity" class="MonsterAi" method="flee" variable="rng" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#unusedformalparameter" priority="3">
+Avoid unused method parameters such as 'rng'.
+</violation>
+</file>
+<file name="src/main/java/edu/towson/cosc442/halls7800/item/ThrownWeapon.java">
+<violation beginline="78" endline="78" begincolumn="28" endcolumn="32" rule="UnnecessaryFullyQualifiedName" ruleset="Code Style" package="edu.towson.cosc442.halls7800.item" class="ThrownWeapon" method="profile" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#unnecessaryfullyqualifiedname" priority="4">
+Unnecessary qualifier 'Item': 'article' is already in scope
+</violation>
+</file>
+<file name="src/main/java/edu/towson/cosc442/halls7800/persist/HighScoreTable.java">
+<violation beginline="117" endline="119" begincolumn="15" endcolumn="14" rule="EmptyCatchBlock" ruleset="Error Prone" package="edu.towson.cosc442.halls7800.persist" class="HighScoreTable" method="parse" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#emptycatchblock" priority="3">
+Avoid empty catch blocks
+</violation>
+</file>
+<file name="src/main/java/edu/towson/cosc442/halls7800/persist/LifetimeStats.java">
+<violation beginline="160" endline="162" begincolumn="23" endcolumn="22" rule="EmptyCatchBlock" ruleset="Error Prone" package="edu.towson.cosc442.halls7800.persist" class="LifetimeStats" method="apply" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#emptycatchblock" priority="3">
+Avoid empty catch blocks
+</violation>
+</file>
+<file name="src/main/java/edu/towson/cosc442/halls7800/persist/SaveStore.java">
+<violation beginline="138" endline="140" begincolumn="19" endcolumn="18" rule="EmptyCatchBlock" ruleset="Error Prone" package="edu.towson.cosc442.halls7800.persist" class="SaveStore" method="loadAchievements" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#emptycatchblock" priority="3">
+Avoid empty catch blocks
+</violation>
+</file>
+<file name="src/main/java/edu/towson/cosc442/halls7800/ui/SymbolLegend.java">
+<violation beginline="136" endline="136" begincolumn="29" endcolumn="44" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="SymbolLegend" method="draw" variable="x" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `i / perColumn`.
+</violation>
+<violation beginline="137" endline="137" begincolumn="29" endcolumn="44" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="SymbolLegend" method="draw" variable="y" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `i % perColumn`.
+</violation>
+</file>
+<file name="src/main/java/edu/towson/cosc442/halls7800/ui/TileRenderer.java">
+<violation beginline="147" endline="147" begincolumn="56" endcolumn="66" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `seed % 9`.
+</violation>
+<violation beginline="150" endline="150" begincolumn="32" endcolumn="42" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" variable="shift" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `seed % 5`.
+</violation>
+<violation beginline="158" endline="158" begincolumn="37" endcolumn="60" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" variable="px" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `(seed &gt;&gt; (i * 3)) % 7`.
+</violation>
+<violation beginline="159" endline="159" begincolumn="40" endcolumn="47" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `i % 2`.
+</violation>
+<violation beginline="167" endline="167" begincolumn="61" endcolumn="78" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" variable="bx" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `(seed &gt;&gt; i) % 3`.
+</violation>
+<violation beginline="169" endline="169" begincolumn="78" endcolumn="95" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `(seed &gt;&gt; i) % 4`.
+</violation>
+<violation beginline="175" endline="175" begincolumn="48" endcolumn="71" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" variable="rx" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `(seed &gt;&gt; (i * 4)) % 6`.
+</violation>
+<violation beginline="176" endline="176" begincolumn="48" endcolumn="75" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" variable="ry" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `(seed &gt;&gt; (i * 5 + 1)) % 5`.
+</violation>
+<violation beginline="177" endline="177" begincolumn="45" endcolumn="52" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawTerrain" variable="rw" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `i % 2`.
+</violation>
+<violation beginline="229" endline="229" begincolumn="40" endcolumn="50" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawWall" variable="split" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `seed % 3`.
+</violation>
+<violation beginline="241" endline="241" begincolumn="25" endcolumn="35" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawWall" variable="offset" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `seed % 2`.
+</violation>
+<violation beginline="249" endline="249" begincolumn="30" endcolumn="41" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="floor" variable="vary" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `seed % 13`.
+</violation>
+<violation beginline="252" endline="252" begincolumn="29" endcolumn="39" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="floor" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `seed % 7`.
+</violation>
+<violation beginline="252" endline="252" begincolumn="64" endcolumn="81" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="floor" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `(seed &gt;&gt; 3) % 7`.
+</violation>
+<violation beginline="253" endline="253" begincolumn="29" endcolumn="46" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="floor" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `(seed &gt;&gt; 6) % 7`.
+</violation>
+<violation beginline="253" endline="253" begincolumn="71" endcolumn="88" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="floor" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `(seed &gt;&gt; 9) % 7`.
+</violation>
+<violation beginline="411" endline="411" begincolumn="26" endcolumn="41" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.ui" class="TileRenderer" method="drawFire" variable="flicker" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `turnsLeft % 2`.
+</violation>
+</file>
+<file name="src/main/java/edu/towson/cosc442/halls7800/util/SplitMixRng.java">
+<violation beginline="40" endline="40" begincolumn="33" endcolumn="44" rule="UselessParentheses" ruleset="Code Style" package="edu.towson.cosc442.halls7800.util" class="SplitMixRng" method="nextInt" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#uselessparentheses" priority="4">
+Useless parentheses around `bound - 1`.
+</violation>
+</file>
+</pmd>
