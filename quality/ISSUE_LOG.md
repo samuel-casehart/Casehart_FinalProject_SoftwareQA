@@ -1,0 +1,30 @@
+# Issue Log
+
+A running record of every defect found in this project: what found it, why it happened, how it was
+fixed, and which test keeps it fixed. The GitHub Issues hold the full discussion; this file is the
+one-page summary for the final report.
+
+**Update this file** whenever a defect is reproduced, diagnosed or fixed, in the same commit as the
+test or fix. Coverage after each change is recorded in [`COVERAGE_HISTORY.md`](COVERAGE_HISTORY.md).
+
+Status values: **Reported** (not yet reproduced), **Reproduced** (a test fails or is `@Disabled`
+because of it), **Fixed** (fix merged and CI green), **Won't fix** (with the reason).
+
+## Defects
+
+| Issue | Problem | Source | Found / reproduced by | Root cause | Fix | Regression test | Status |
+|---|---|---|---|---|---|---|---|
+| #2 | Continue restores the wrong state after the player is stunned | Beta report (bug 4) | `DeterminismTest.savedGameReplaysToIdenticalStateAtEveryCheckpoint` (seed 61, guard off); `StunReplayTest` | `GameSession.submit` does not record the command while the player is STUNNED, so the save has one token fewer than actions taken | – | `StunReplayTest.everyActionTakenWhileStunnedIsRecorded`, `StunReplayTest.replayAfterASnareStunReproducesTheGame` (both `@Disabled` until fixed) | Reproduced |
+| #3 | Gold is spent but no item received when buying with a full pack | Beta report (bug 2) | – | Suspected: `Shop.buy` takes the gold and stock before `inventory().add` can fail | – | – | Reported |
+| #4 | A trapdoor lets the player skip a floor's guardian | Beta report (bug 5) | – | Suspected: the TRAPDOOR case in `Traps` ignores `livingBoss()` | – | – | Reported |
+| #5 | A shield that absorbs a hit still lets poison through | Beta report (bug 1) | – | Suspected: `CombatResolver` checks `damage > 0` before the shield is applied. The fix changes the number of `Rng` calls | – | – | Reported |
+| #6 | The Archivist counts a stack of pages as one | Beta report (bug 3) | – | Suspected: `QuestLog.countQuestItems` counts stacks, not quantity | – | – | Reported |
+| #17 | `CommandCodec` catches `NullPointerException` | Baseline (SpotBugs) | SpotBugs `DCN_NULLPOINTER_EXCEPTION` at `CommandCodec.decode` | A missing token argument is detected by catching the resulting `NullPointerException` instead of checking for it | – | – | Reported |
+
+## Test work
+
+Issues that add tests rather than fix defects, and what they found.
+
+| Issue | Tests added | Defects found | Commit |
+|---|---|---|---|
+| #1 | `DeterminismTest` (46 runs: 5 seeds × 3 difficulties), `StunReplayTest`, helpers `GameStateSnapshot`, `ScriptedPlayer` | #2 confirmed and root cause found | 6f27dd9 |

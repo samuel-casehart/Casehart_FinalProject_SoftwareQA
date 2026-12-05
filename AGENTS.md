@@ -14,6 +14,8 @@ goal is to measurably improve the quality of an AI-developed beta, with evidence
 |---|---|
 | [`QUALITY_PLAN.md`](QUALITY_PLAN.md) | **The order of work and how to triage new findings. Read it first.** |
 | [`quality/baseline/`](quality/baseline/) | Starting quality metrics. Do not edit; they are the "before" evidence. |
+| [`quality/ISSUE_LOG.md`](quality/ISSUE_LOG.md) | Every defect: what found it, root cause, fix, regression test |
+| [`quality/COVERAGE_HISTORY.md`](quality/COVERAGE_HISTORY.md) | Tests, coverage and mutation score after each change |
 | [`BUGS.md`](BUGS.md) | Beta-user bug reports (unverified) |
 | [`FEATURES.md`](FEATURES.md) | Product-owner feature requests with acceptance criteria |
 | [`HOW_TO_PLAY.md`](HOW_TO_PLAY.md) | Game rules: the specification for expected behavior |
@@ -123,6 +125,8 @@ Test classes mirror the production package: `engine/Traps.java` → `engine/Trap
 - [ ] PIT was run on the changed classes; results are summarized.
 - [ ] Determinism is unaffected, or the intended change is documented.
 - [ ] The Issue is referenced and updated with what was done and how it was verified.
+- [ ] `quality/ISSUE_LOG.md` is updated for any defect reproduced, diagnosed or fixed.
+- [ ] `quality/COVERAGE_HISTORY.md` has a new row if tests or code changed.
 - [ ] Anything not done or not verified is stated plainly.
 
 A human reviews and accepts every AI-generated change. Make that review easy: explain what changed,
