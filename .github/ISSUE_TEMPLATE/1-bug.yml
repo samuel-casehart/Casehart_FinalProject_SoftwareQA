@@ -1,0 +1,60 @@
+name: Bug
+description: Incorrect behavior, from a beta report (BUGS.md) or found during testing or analysis
+title: "Bug: "
+labels: ["type: bug", "status: needs reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bugs are fixed test-first (see QUALITY_PLAN.md, Phase 3). Add a priority label and a source label after creating the Issue.
+  - type: dropdown
+    id: source
+    attributes:
+      label: Source
+      options:
+        - Beta report (BUGS.md)
+        - Discovered during testing
+        - Discovered by a tool (PIT, SpotBugs, PMD, ...)
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: What happens. For a beta report, quote or summarize the report and give its number in BUGS.md.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen, and where that is specified (HOW_TO_PLAY.md, README, acceptance criteria, ...).
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Seed, difficulty, and steps. Ideally the name of a failing test.
+      placeholder: |
+        Seed 61, Graduate difficulty
+        1. ...
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and priority rationale
+      description: Who is affected and how badly. Why this priority (P1–P4)?
+    validations:
+      required: true
+  - type: textarea
+    id: suspect
+    attributes:
+      label: Suspected code
+      description: Classes or methods involved, if known (with baseline coverage/complexity if relevant).
+  - type: textarea
+    id: resolution
+    attributes:
+      label: Root cause and verification
+      description: Fill in when resolved. Root cause, the fix, the regression test, and evidence it failed before the fix.

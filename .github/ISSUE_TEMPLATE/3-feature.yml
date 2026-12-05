@@ -1,0 +1,40 @@
+name: Feature or Easter egg
+description: The selected product feature (FEATURES.md) or the Easter egg
+title: "Feature: "
+labels: ["type: feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use `type: easter egg` instead of `type: feature` for the Easter egg. Each acceptance criterion becomes at least one named test (QUALITY_PLAN.md, Phase 6).
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What the feature does, and why this option was selected.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: One checkbox per criterion. For the FEATURES.md option, copy the criteria.
+      placeholder: |
+        - [ ] 1. ...
+        - [ ] 2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Change impact
+      description: Classes affected, behavior that must not change (saves, replays, existing seeds), and risks.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification plan
+      description: Tests per criterion, plus regression and determinism checks.
+    validations:
+      required: true

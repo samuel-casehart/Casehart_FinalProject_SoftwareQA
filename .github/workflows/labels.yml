@@ -1,0 +1,45 @@
+name: Labels
+
+# Creates or updates the repository labels defined in .github/labels.yml.
+# Existing labels with other names (GitHub's defaults) are left alone.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/labels.yml
+      - .github/workflows/labels.yml
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create or update labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import re, subprocess
+          labels, cur = [], None
+          for line in open(".github/labels.yml", encoding="utf-8"):
+              m = re.match(r'\s*-?\s*(name|color|description):\s*"(.*)"\s*$', line)
+              if not m:
+                  continue
+              key, value = m.groups()
+              if key == "name":
+                  cur = {"name": value}
+                  labels.append(cur)
+              else:
+                  cur[key] = value
+          for label in labels:
+              subprocess.run(["gh", "label", "create", label["name"], "--force",
+                              "--color", label["color"],
+                              "--description", label.get("description", "")], check=True)
+              print("synced:", label["name"])
+          PY

@@ -1,0 +1,44 @@
+name: Quality improvement
+description: A weakness found from metrics, static analysis or review (tests, design, CI, docs)
+title: "Quality: "
+labels: ["type: quality"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Change the type label if this is better described as `type: test`, `type: refactor`, `type: ci` or `type: docs`, and add a priority and a source label.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is weak, and the evidence (metric, tool finding, file and line).
+      placeholder: "MonsterAi has 0% line coverage and 141 mutants with no coverage (quality/baseline/coverage-mutation-spotbugs.md)."
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk and priority rationale
+      description: Why it matters, and why this priority (P1–P4).
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Proposed improvement
+      description: What will be done, and which QUALITY_PLAN.md phase it belongs to.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Measurable completion criteria.
+      placeholder: "MonsterAi line coverage >= 80% and PIT mutation score >= 60%; all tests pass."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: Fill in when resolved. Before and after metrics, and links to commits.
