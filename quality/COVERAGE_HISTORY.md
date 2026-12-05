@@ -1,0 +1,29 @@
+# Coverage History
+
+Test, coverage and mutation figures after each change that adds tests or code, so progress against
+the [baseline](baseline/) can be shown over time. The defects behind these changes are in
+[`ISSUE_LOG.md`](ISSUE_LOG.md).
+
+**Add a row** when a branch with test or code changes is ready to merge, measured on that branch:
+
+```bash
+./mvnw clean verify                                  # tests + JaCoCo
+./mvnw org.pitest:pitest-maven:mutationCoverage      # PIT
+python .github/scripts/quality_summary.py --surefire target/surefire-reports \
+    --jacoco target/site/jacoco/jacoco.csv --pit target/pit-reports/mutations.xml \
+    --baseline quality/baseline/metrics.json
+```
+
+CI prints the same comparison in each run's job summary, but those runs expire, so this file is the
+permanent record. "Excl. UI" leaves out the `ui`, `ui.audio` and `app` packages (see #19).
+
+| Date | Commit | Change | Tests | Line | Branch | Line excl. UI | Branch excl. UI | Mutation score | Test strength |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-02 | 8b82ef6 | Baseline (starter code) | 14 | 30.5% | 20.6% | 40.3% | 25.4% | 8.5% | 39.6% |
+| 2026-12-05 | 6f27dd9 | #1 determinism suite | 64 (2 skipped) | 55.4% | 50.8% | 73.3% | 62.7% | 9.9%* | 35.2%* |
+
+\* Measured with the light determinism suite that PIT uses (2 seeds, 300 actions; see
+`DeterminismTest.LIGHT`). The determinism tests run a lot of code but only compare the game with
+itself, so most mutants change both runs the same way and survive. That is why coverage rose much more
+than the mutation score, and why test strength dropped: more code is covered without being checked
+against expected values. Phases 2 and 4 (#7, #10, #11) add the exact-value tests that raise it.
