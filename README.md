@@ -40,8 +40,10 @@ The build also declares these plugins:
 ./mvnw compile spotbugs:spotbugs spotbugs:gui     # SpotBugs
 ```
 
-A GitHub Actions workflow in `.github/workflows/quality.yml` builds the project and runs the tests on
-every push and pull request.
+A GitHub Actions workflow in `.github/workflows/quality.yml` runs on every push and pull request. It
+builds the project, runs the tests with a JaCoCo coverage gate (`./mvnw verify`), runs SpotBugs
+(failing on high-priority findings) and PIT, uploads each report, and summarizes the results against
+the baseline in `quality/baseline/metrics.json`.
 
 The first run takes a minute or two while dependencies download.
 

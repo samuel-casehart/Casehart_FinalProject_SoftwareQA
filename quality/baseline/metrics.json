@@ -1,0 +1,14 @@
+{
+  "_comment": "Baseline metrics from the unmodified starter code (commit 8b82ef6, 2026-12-02). Used by CI to compare each run against the starting point. Do not edit.",
+  "tests": 14,
+  "line_coverage": 30.5,
+  "branch_coverage": 20.6,
+  "line_coverage_non_ui": 40.3,
+  "branch_coverage_non_ui": 25.4,
+  "mutation_score": 8.5,
+  "test_strength": 39.6,
+  "mutants_survived": 673,
+  "mutants_no_coverage": 4084,
+  "spotbugs_total": 48,
+  "spotbugs_high": 0
+}
