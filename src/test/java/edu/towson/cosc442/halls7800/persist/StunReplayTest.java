@@ -6,12 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.engine.CommandCodec;
 import edu.towson.cosc442.halls7800.engine.GameSession;
+import edu.towson.cosc442.halls7800.engine.MessageLog;
 import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Trap;
-import org.junit.jupiter.api.Disabled;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -51,6 +52,8 @@ class StunReplayTest {
         assertTrue(game.player().effects().has(EffectType.STUNNED));
         game.submit(new MoveCommand(Direction.EAST));
         assertEquals(SNARE, game.player().position(), "the stunned turn should not move the player");
+        assertEquals(List.of("You are stunned and cannot act!", "You are no longer stunned."),
+                game.messages().recent(2).stream().map(MessageLog.Entry::text).toList());
         game.submit(new MoveCommand(Direction.EAST));
 
         assertEquals(new Position(3, 1), game.player().position());
@@ -58,7 +61,6 @@ class StunReplayTest {
     }
 
     @Test
-    @Disabled("Fails until #2 is fixed: stunned turns are not recorded")
     void everyActionTakenWhileStunnedIsRecorded() {
         GameSession game = walkEast(newGame(true));
 
@@ -66,7 +68,6 @@ class StunReplayTest {
     }
 
     @Test
-    @Disabled("Fails until #2 is fixed: stunned turns are not recorded")
     void replayAfterASnareStunReproducesTheGame() {
         GameSession original = walkEast(newGame(true));
 

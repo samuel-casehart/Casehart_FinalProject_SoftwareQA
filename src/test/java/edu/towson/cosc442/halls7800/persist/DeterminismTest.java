@@ -33,17 +33,10 @@ import org.junit.jupiter.params.provider.MethodSource;
  *       ({@link GameStateSnapshot}) exactly.</li>
  * </ul>
  * A final test checks that the scripted runs really exercise combat, traps, items, shopping,
- * perks and floor changes, so a pass means something.
- *
- * <p><b>Known limitation until #2 is fixed:</b> stunned turns are not recorded, so a save made after
- * the player has been stunned does not replay correctly. Checkpoint comparisons therefore stop at the
- * first stun. The stun case itself is covered by {@link StunReplayTest}. When #2 is fixed, set
- * {@link #STOP_COMPARING_AFTER_STUN} to {@code false}.
+ * perks, floor changes and stuns, so a pass means something. Stuns matter because saves made after a
+ * stun used to replay incorrectly (#2).
  */
 class DeterminismTest {
-
-    /** Remove (set to false) when #2 is fixed; see the class comment. */
-    static final boolean STOP_COMPARING_AFTER_STUN = true;
 
     /**
      * Set by the PIT configuration in {@code pom.xml}. PIT reruns the tests for every mutant, and
@@ -85,25 +78,15 @@ class DeterminismTest {
     void savedGameReplaysToIdenticalStateAtEveryCheckpoint(long seed, Difficulty difficulty) {
         GameSession game = GameFactory.newGame(seed, "Ada", difficulty);
         ScriptedPlayer bot = new ScriptedPlayer(seed);
-        int compared = 0;
-        boolean stunned = false;
 
         for (int action = 1; action <= ACTIONS && game.phase() == GamePhase.PLAYING; action++) {
             bot.act(game);
-            stunned |= game.player().effects().has(EffectType.STUNNED);
-            if (STOP_COMPARING_AFTER_STUN && stunned) {
-                break;
-            }
             if (action % CHECKPOINT_EVERY == 0) {
                 assertReplaysIdentically(game, "seed " + seed + ", " + difficulty + ", action " + action);
-                compared++;
             }
         }
-        if (!stunned) {
-            assertReplaysIdentically(game, "seed " + seed + ", " + difficulty + ", end of run");
-            compared++;
-        }
-        assertTrue(compared >= 1, "no checkpoint was compared before the first stun");
+
+        assertReplaysIdentically(game, "seed " + seed + ", " + difficulty + ", end of run");
     }
 
     @ParameterizedTest(name = "seed {0}, {1}")
@@ -125,11 +108,15 @@ class DeterminismTest {
         int buys = 0;
         int perks = 0;
         int deepest = 0;
+        int stunnedRuns = 0;
         for (long seed : SEEDS) {
             for (Difficulty difficulty : Difficulty.values()) {
                 GameSession game = GameFactory.newGame(seed, "Ada", difficulty);
                 game.events().subscribe(e -> events.merge(e.type(), 1, Integer::sum));
-                new ScriptedPlayer(seed).play(game, ACTIONS, () -> { });
+                boolean[] stunned = {false};
+                new ScriptedPlayer(seed).play(game, ACTIONS,
+                        () -> stunned[0] |= game.player().effects().has(EffectType.STUNNED));
+                stunnedRuns += stunned[0] ? 1 : 0;
                 buys += (int) game.recording().stream().filter(t -> t.startsWith("BUY:")).count();
                 perks += (int) game.recording().stream().filter(t -> t.startsWith("PERK:")).count();
                 deepest = Math.max(deepest, game.deepestReached());
@@ -145,6 +132,7 @@ class DeterminismTest {
         }
         assertTrue(buys > 0, "no purchases in the scripted runs");
         assertTrue(perks > 0, "no perks chosen in the scripted runs");
+        assertTrue(stunnedRuns > 0, "no scripted run was stunned, so #2 is not covered");
     }
 
     private static List<String> playAndSnapshot(long seed, Difficulty difficulty) {
