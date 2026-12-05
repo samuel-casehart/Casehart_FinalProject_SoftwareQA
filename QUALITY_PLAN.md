@@ -184,24 +184,32 @@ item unblocks.
 
 ## Current known work, by phase
 
-This is a starting point. Bug priorities are provisional until each bug has been reproduced.
+Each item is tracked as a GitHub Issue. Bug priorities are provisional until each bug has been
+reproduced by a failing test. The Issues are the live record; this table is the overview.
 
-| Phase | Item | Priority |
-|---|---|---|
-| 0 | Issue labels and templates, `AGENTS.md`, CI quality reports | – |
-| 2 | Determinism test: save, continue, replay (with traps and snares) | P1 |
-| 2 | Characterization tests for `Conversations`, `Shop`, `Combat`, `Traps`, `UseItemCommand`, `EffectManager`, `SaveStore` | P2 |
-| 3 | Bug 4: Continue restores the wrong state | P1 |
-| 3 | Bug 2: gold lost when buying with a full pack | P1 |
-| 3 | Bug 5: trapdoor skips the guardian | P2 |
-| 3 | Bug 1: shield does not stop poison | P2 |
-| 3 | Bug 3: Archivist counts only one stacked page | P2 |
-| 4 | Assertions for `gen` (`RoomDecorator` 0.8%, `FloorValidator` 0% mutation score) | P3 |
-| 4 | Tests for `MonsterAi` (0% coverage) | P3 |
-| 5 | Mutable static arrays in `FixedLayouts` | P3 |
-| 5 | Reduce `GameSession` complexity and coupling | P3 |
-| 5 | Duplicated item-selection and throwing code | P3 |
-| 6 | Selected feature request | – |
-| 6 | Easter egg | – |
-| 7 | Remaining PMD and SpotBugs findings | P4 |
-| 8 | Final reassessment | – |
+| Phase | Item | Issue | Priority |
+|---|---|---|---|
+| 0 | Issue labels and templates, `AGENTS.md`, CI quality reports | done | – |
+| 0/5 | Integrate PMD (Task 4 new tool) | #16 | P3 |
+| 2 | Determinism tests: save, continue, replay (with traps and snares) | #1 | P1 |
+| 2 | Characterization tests for the classes involved in the bugs | #7 | P2 |
+| 3 | Bug 4: Continue restores the wrong state after a stun | #2 | P1 |
+| 3 | Bug 2: gold lost when buying with a full pack | #3 | P1 |
+| 3 | Bug 5: trapdoor skips the guardian | #4 | P2 |
+| 3 | Bug 1: shield does not stop poison | #5 | P2 |
+| 3 | Bug 3: Archivist counts a stack of pages as one | #6 | P2 |
+| 4 | Tests for `MonsterAi` (0% coverage) | #10 | P3 |
+| 4 | Assertions for dungeon generation (`gen` test strength 10.6%) | #11 | P3 |
+| 5 | Mutable static arrays in `FixedLayouts` | #12 | P3 |
+| 5 | Reduce `GameSession` size and coupling | #13 | P3 |
+| 5 | Simplify the most complex non-UI methods | #14 | P3 |
+| 5 | Duplicated throwing/zapping and item-selection code (before #8) | #15 | P3 |
+| 6 | Feature A: Throwable Potions | #8 | P2 |
+| 6 | Easter egg | #9 | P4 |
+| 7 | `CommandCodec` catches `NullPointerException` | #17 | P4 |
+| 7 | Remaining SpotBugs findings | #18 | P4 |
+| 7 | Record the decision to exclude UI code from coverage targets | #19 | P4 |
+| 8 | Final reassessment | – | – |
+
+Feature A (Throwable Potions) was chosen over Option B because it overlaps with planned work:
+`ThrowCommand` (0% coverage), `EffectManager` (bug 1) and the duplicated throwing code (#15).
