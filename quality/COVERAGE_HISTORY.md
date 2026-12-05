@@ -23,6 +23,7 @@ permanent record. "Excl. UI" leaves out the `ui`, `ui.audio` and `app` packages 
 | 2026-12-05 | 6f27dd9 | #1 determinism suite | 64 (2 skipped) | 55.4% | 50.8% | 73.3% | 62.7% | 9.9%* | 35.2%* |
 | 2026-12-05 | b1ba086 | #2 fix: record stunned turns | 64 | 55.5% | 50.8% | 73.3% | 62.7% | 10.2%* | 36.4%* |
 | 2026-12-05 | 81f7c31 | #3 fix: shop charges only when the item fits | 77 | 55.7% | 51.1% | 73.6% | 63.0% | 11.3%* | 39.1%* |
+| 2026-12-05 | a2dcae8 | #4 fix: guardians seal trapdoors | 83 | 55.9% | 51.5% | 73.9% | 63.6% | 13.2%* | 41.5%* |
 
 \* Measured with the light determinism suite that PIT uses (2 seeds, 300 actions; see
 `DeterminismTest.LIGHT`). The determinism tests run a lot of code but only compare the game with
