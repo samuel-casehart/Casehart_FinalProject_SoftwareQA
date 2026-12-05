@@ -99,12 +99,13 @@ public class Shop {
         if (player.gold() < price) {
             return "\"That's " + price + " gold. Come back when the purse is heavier.\"";
         }
-        player.spendGold(price);
-        stock.remove(index);
-        id.identify(item);
+        // Put the item in the pack before charging for it: a full pack must cost nothing (#3).
         if (!player.inventory().add(item)) {
             return "\"Your pack's full. Even I can't fit more in there.\"";
         }
+        player.spendGold(price);
+        stock.remove(index);
+        id.identify(item);
         return "You buy " + item.describe(id) + " for " + price + " gold.";
     }
 
