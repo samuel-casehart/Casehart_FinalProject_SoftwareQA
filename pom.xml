@@ -114,6 +114,11 @@
                         <outputFormat>XML</outputFormat>
                     </outputFormats>
                     <timestampedReports>false</timestampedReports>
+                    <!-- PIT reruns the tests for every mutant, so it uses a shorter version of the
+                         determinism suite (see DeterminismTest). The full suite runs in "test". -->
+                    <jvmArgs>
+                        <value>-Dhalls7800.determinism.light=true</value>
+                    </jvmArgs>
                 </configuration>
                 <dependencies>
                     <dependency>

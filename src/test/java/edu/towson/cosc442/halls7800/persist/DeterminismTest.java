@@ -2,6 +2,7 @@ package edu.towson.cosc442.halls7800.persist;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.engine.Difficulty;
@@ -44,8 +45,17 @@ class DeterminismTest {
     /** Remove (set to false) when #2 is fixed; see the class comment. */
     static final boolean STOP_COMPARING_AFTER_STUN = true;
 
-    private static final long[] SEEDS = {4L, 61L, 2024L, 7800L, 442L};
-    private static final int ACTIONS = 1200;
+    /**
+     * Set by the PIT configuration in {@code pom.xml}. PIT reruns the tests for every mutant, and
+     * the full suite made mutation testing take over 30 minutes, so PIT plays fewer, shorter runs.
+     * The normal test run always uses the full suite.
+     */
+    static final boolean LIGHT = Boolean.getBoolean("halls7800.determinism.light");
+
+    private static final long[] SEEDS = LIGHT
+            ? new long[] {61L, 7800L}
+            : new long[] {4L, 61L, 2024L, 7800L, 442L};
+    private static final int ACTIONS = LIGHT ? 300 : 1200;
     private static final int CHECKPOINT_EVERY = 75;
 
     static Stream<Arguments> runs() {
@@ -110,6 +120,7 @@ class DeterminismTest {
 
     @Test
     void scriptedRunsExerciseVariedGameplay() {
+        assumeFalse(LIGHT, "checks the full suite's runs; the light PIT runs are too short");
         Map<GameEvent.Type, Integer> events = new EnumMap<>(GameEvent.Type.class);
         int buys = 0;
         int perks = 0;
