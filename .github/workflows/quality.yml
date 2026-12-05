@@ -50,7 +50,7 @@ jobs:
 
       - name: Upload the coverage and test reports
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: coverage-report
           path: |
@@ -87,7 +87,7 @@ jobs:
 
       - name: Upload the SpotBugs report
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: spotbugs-report
           path: |
@@ -124,7 +124,7 @@ jobs:
 
       - name: Upload the PIT report
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: pit-report
           path: target/pit-reports/
