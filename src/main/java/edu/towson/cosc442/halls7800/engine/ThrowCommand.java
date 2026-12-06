@@ -4,14 +4,16 @@ import edu.towson.cosc442.halls7800.combat.Combat;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Item;
+import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
 import edu.towson.cosc442.halls7800.world.LineOfSight;
 import edu.towson.cosc442.halls7800.world.Position;
 import java.util.List;
 
 /**
- * Throws one missile from a pack slot at the nearest visible monster within range. The missile
- * lands under the target (or where its flight stopped) and can be picked up again.
+ * Throws one missile or potion from a pack slot at the nearest visible monster within range. A
+ * missile lands under the target (or where its flight stopped) and can be picked up again. A
+ * potion always shatters; see {@link PotionThrow}.
  *
  * @param slot the pack slot index (0 = 'a')
  */
@@ -29,13 +31,17 @@ public record ThrowCommand(int slot) implements Command {
         if (item == null) {
             return CommandResult.rejected("You don't have that item.");
         }
-        if (!(item instanceof ThrownWeapon missiles)) {
+        if (!(item instanceof ThrownWeapon) && !(item instanceof Potion)) {
             return CommandResult.rejected("That isn't made for throwing.");
         }
         Monster target = nearestTarget(session);
         if (target == null) {
             return CommandResult.rejected("There is nothing in range to throw at.");
         }
+        if (item instanceof Potion potion) {
+            return PotionThrow.execute(session, potion, target);
+        }
+        ThrownWeapon missiles = (ThrownWeapon) item;
         ThrownWeapon one = (ThrownWeapon) player.inventory().removeOne(missiles);
         List<Position> flight = LineOfSight.trajectory(session.floor(), player.position(), target.position(),
                 ThrownWeapon.RANGE);
