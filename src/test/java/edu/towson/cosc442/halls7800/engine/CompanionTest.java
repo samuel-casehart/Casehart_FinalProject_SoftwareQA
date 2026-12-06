@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.entity.Companion;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
+import edu.towson.cosc442.halls7800.util.ScriptedRng;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +46,16 @@ class CompanionTest {
         assertEquals(new Position(3, 1), doc.position()); // east is checked first, and the stairs are free
         assertTrue(game.isOccupied(doc.position()));
         assertEquals(game.player().level(), doc.level());
+    }
+
+    @Test
+    void docJoinsAtThePlayersLevel() {
+        game.player().gainExperience(8, new ScriptedRng()); // enough for level 2
+
+        game.recruitCompanion();
+
+        assertEquals(2, game.player().level());
+        assertEquals(2, game.companion().level());
     }
 
     @Test
@@ -105,9 +116,11 @@ class CompanionTest {
         game.recruitCompanion();
         game.changeFloor(1);
         game.companionKnockedOut();
+        game.player().gainExperience(8, new ScriptedRng()); // level 2 while Doc rests
 
         game.changeFloor(0);
 
+        assertEquals(2, game.companion().level());
         assertFalse(game.isCompanionResting());
         assertNotNull(game.companion());
         assertEquals(new Position(4, 1), game.companion().position()); // beside the stairs at (3,1)
