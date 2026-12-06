@@ -10,6 +10,13 @@ the tools it ran:
         --spotbugs target/spotbugsXml.xml \
         --baseline quality/baseline/metrics.json
 
+PMD and CPD reports are compared with the raw baseline reports instead of metrics.json:
+
+    python3 .github/scripts/quality_summary.py \
+        --pmd target/pmd.xml --cpd target/cpd.xml \
+        --pmd-baseline quality/baseline/raw/pmd-metrics.xml quality/baseline/raw/pmd-default-rules.xml \
+        --cpd-baseline quality/baseline/raw/cpd.xml
+
 Prints Markdown to stdout. Uses only the Python standard library.
 """
 
@@ -18,6 +25,7 @@ import csv
 import glob
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -87,6 +95,59 @@ def spotbugs_summary(path):
     }
 
 
+# Rules from quality/pmd-metrics-ruleset.xml, reported at every value; everything else is a general rule.
+PMD_METRIC_RULES = {"CyclomaticComplexity", "CognitiveComplexity", "NcssCount", "GodClass",
+                    "CouplingBetweenObjects", "ExcessiveImports", "TooManyMethods", "TooManyFields",
+                    "DataClass"}
+METHOD_CC = re.compile(r"The (?:method|constructor) '([^']*)' has a cyclomatic complexity of (\d+)")
+
+
+def local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def pmd_summary(paths):
+    """Complexity and design figures from one or more PMD XML reports (namespaces ignored)."""
+    violations = []
+    for path in paths:
+        for element in ET.parse(path).getroot().iter():
+            if local(element.tag) == "violation":
+                violations.append(element)
+    methods = []
+    counts = {}
+    for v in violations:
+        rule, text = v.get("rule"), (v.text or "").strip()
+        counts[rule] = counts.get(rule, 0) + 1
+        if rule == "CyclomaticComplexity":
+            method = METHOD_CC.search(text)
+            if method:
+                methods.append((int(method.group(2)), f"{v.get('class')}.{method.group(1)}"))
+    methods.sort(key=lambda item: -item[0])
+    return {
+        # every method and constructor counted once, nested types included
+        "pmd_wmc": sum(cc for cc, _ in methods),
+        "pmd_mean_method_cc": sum(cc for cc, _ in methods) / len(methods) if methods else 0.0,
+        "pmd_methods_cc_over_10": sum(1 for cc, _ in methods if cc > 10),
+        "pmd_methods_cc_20_plus": sum(1 for cc, _ in methods if cc >= 20),
+        "pmd_max_method_cc": methods[0][0] if methods else 0,
+        "pmd_god_classes": counts.get("GodClass", 0),
+        "pmd_high_coupling": counts.get("CouplingBetweenObjects", 0),
+        "pmd_too_many_methods": counts.get("TooManyMethods", 0),
+        "pmd_general": sum(n for rule, n in counts.items() if rule not in PMD_METRIC_RULES),
+        "pmd_high": sum(1 for v in violations if v.get("priority") in ("1", "2")),
+        "top_methods": methods[:5],
+        "god_classes": sorted(v.get("class") for v in violations if v.get("rule") == "GodClass"),
+    }
+
+
+def cpd_summary(path):
+    duplications = [d for d in ET.parse(path).getroot() if local(d.tag) == "duplication"]
+    return {
+        "cpd_duplications": len(duplications),
+        "cpd_duplicated_lines": sum(int(d.get("lines", 0)) for d in duplications),
+    }
+
+
 def delta(now, before, higher_is_better=True, percent=True):
     if before is None:
         return ""
@@ -111,10 +172,16 @@ def main():
     parser.add_argument("--jacoco")
     parser.add_argument("--pit")
     parser.add_argument("--spotbugs")
+    parser.add_argument("--pmd", help="PMD XML report (metrics ruleset plus the plugin's default rules)")
+    parser.add_argument("--cpd", help="CPD XML report")
+    parser.add_argument("--pmd-baseline", nargs="*", default=[], help="baseline PMD XML report(s)")
+    parser.add_argument("--cpd-baseline", help="baseline CPD XML report")
     parser.add_argument("--baseline")
     parser.add_argument("--title", default="Quality report")
     parser.add_argument("--fail-on-spotbugs-high", action="store_true",
                         help="exit with status 1 if SpotBugs reports any high-priority finding")
+    parser.add_argument("--fail-on-pmd-high", action="store_true",
+                        help="exit with status 1 if PMD reports any priority 1 or 2 finding")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     exit_code = 0
@@ -156,6 +223,36 @@ def main():
         if args.fail_on_spotbugs_high and s["spotbugs_high"] > 0:
             notes.append(f"**Failed:** {s['spotbugs_high']} high-priority SpotBugs finding(s).")
             exit_code = 1
+
+    if args.pmd and os.path.exists(args.pmd):
+        m = pmd_summary([args.pmd])
+        pbase = pmd_summary([p for p in args.pmd_baseline if os.path.exists(p)]) if args.pmd_baseline else {}
+        lines.append(row("Total cyclomatic complexity (sum over all methods)", m["pmd_wmc"], pbase, "pmd_wmc",
+                         higher_is_better=False, percent=False))
+        mean = f"{m['pmd_mean_method_cc']:.2f}"
+        mean_before = f"{pbase['pmd_mean_method_cc']:.2f}" if pbase else "–"
+        lines.append(f"| Mean method complexity | {mean_before} | **{mean}** | |")
+        for label, key in (("Methods with complexity > 10", "pmd_methods_cc_over_10"),
+                           ("Methods with complexity ≥ 20", "pmd_methods_cc_20_plus"),
+                           ("Highest method complexity", "pmd_max_method_cc"),
+                           ("God classes", "pmd_god_classes"),
+                           ("Classes with coupling > 20", "pmd_high_coupling"),
+                           ("Classes with too many methods", "pmd_too_many_methods"),
+                           ("PMD general-rule violations", "pmd_general"),
+                           ("PMD high priority (1–2)", "pmd_high")):
+            lines.append(row(label, m[key], pbase, key, higher_is_better=False, percent=False))
+        notes.append("Most complex methods: " + ", ".join(f"`{name}` {cc}" for cc, name in m["top_methods"]))
+        notes.append("God classes: " + ", ".join(f"`{name}`" for name in m["god_classes"]))
+        if args.fail_on_pmd_high and m["pmd_high"] > 0:
+            notes.append(f"**Failed:** {m['pmd_high']} high-priority PMD finding(s).")
+            exit_code = 1
+    if args.cpd and os.path.exists(args.cpd):
+        c = cpd_summary(args.cpd)
+        cbase = cpd_summary(args.cpd_baseline) if args.cpd_baseline and os.path.exists(args.cpd_baseline) else {}
+        lines.append(row("Duplicated blocks (CPD, 50+ tokens)", c["cpd_duplications"], cbase, "cpd_duplications",
+                         higher_is_better=False, percent=False))
+        lines.append(row("Duplicated lines", c["cpd_duplicated_lines"], cbase, "cpd_duplicated_lines",
+                         higher_is_better=False, percent=False))
 
     if len(lines) == 4:
         lines.append("| (no reports found) | | | |")

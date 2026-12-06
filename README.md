@@ -38,10 +38,11 @@ The build also declares these plugins:
 ./mvnw test                                       # also writes a JaCoCo report to target/site/jacoco/
 ./mvnw org.pitest:pitest-maven:mutationCoverage   # PIT; report in target/pit-reports/
 ./mvnw compile spotbugs:spotbugs spotbugs:gui     # SpotBugs
+./mvnw compile pmd:pmd pmd:cpd                    # PMD complexity/design + CPD duplication (target/)
 ```
 
 A GitHub Actions workflow in `.github/workflows/quality.yml` runs on every push and pull request. It
-builds the project, runs the tests with a JaCoCo coverage gate (`./mvnw verify`), runs SpotBugs
+builds the project, runs the tests with a JaCoCo coverage gate (`./mvnw verify`), runs SpotBugs and PMD/CPD
 (failing on high-priority findings) and PIT, uploads each report, and summarizes the results against
 the baseline in `quality/baseline/metrics.json`.
 

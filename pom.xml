@@ -137,6 +137,36 @@
                 </configuration>
             </plugin>
             <plugin>
+                <!-- PMD and CPD (Issue #16): ./mvnw compile pmd:pmd pmd:cpd writes target/pmd.xml and
+                     target/cpd.xml. Report-only here; CI summarizes the reports against the baseline
+                     and fails on high-priority findings. Not bound to a phase, so verify is unchanged. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.28.0</version>
+                <configuration>
+                    <rulesets>
+                        <!-- the plugin's default rules, as used for the baseline -->
+                        <ruleset>/rulesets/java/maven-pmd-plugin-default.xml</ruleset>
+                        <!-- complexity and design metrics, every value reported -->
+                        <ruleset>quality/pmd-metrics-ruleset.xml</ruleset>
+                    </rulesets>
+                    <format>xml</format>
+                    <minimumTokens>50</minimumTokens>
+                    <failOnViolation>false</failOnViolation>
+                    <printFailingErrors>false</printFailingErrors>
+                    <linkXRef>false</linkXRef>
+                </configuration>
+                <dependencies>
+                    <!-- PMD 7.17's bundled ASM cannot read Java 26 class files; ASM 9.11 can, so PMD
+                         also runs on the newest local JDK. CI uses Java 17 either way. -->
+                    <dependency>
+                        <groupId>org.ow2.asm</groupId>
+                        <artifactId>asm</artifactId>
+                        <version>9.11</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
