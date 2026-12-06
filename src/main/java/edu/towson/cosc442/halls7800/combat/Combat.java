@@ -53,7 +53,8 @@ public final class Combat {
         report(session, attacker, defender, profile, result, ranged);
         if (defender.isPlayer() && result.hit()) {
             session.signal(GameEvent.Type.PLAYER_HURT, defender.position());
-        } else if (attacker.isPlayer() || attacker instanceof Companion || defender.isPlayer()) {
+        } else if (attacker.isPlayer() || defender.isPlayer()
+                || attacker instanceof Companion || defender instanceof Companion) {
             session.signal(result.hit() ? GameEvent.Type.ATTACK_HIT : GameEvent.Type.ATTACK_MISSED, defender.position());
         }
         if (attacker.isPlayer()) {
