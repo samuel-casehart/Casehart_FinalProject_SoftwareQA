@@ -126,6 +126,9 @@ public final class MonsterAi {
                     flee(monster, session, rng);
                 } else if (hpPercent >= RECOVER_HP_PERCENT || monster.turnsFleeing() > MAX_FLEE_TURNS) {
                     monster.setState(Monster.State.HUNTING);
+                    if (seesPlayer) {
+                        monster.setLastKnownPlayerPosition(player.position());
+                    }
                     hunt(monster, session, rng, seesPlayer);
                 } else {
                     flee(monster, session, rng);
