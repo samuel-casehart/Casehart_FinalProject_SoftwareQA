@@ -4,10 +4,8 @@ import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Companion;
 import edu.towson.cosc442.halls7800.entity.Creature;
 import edu.towson.cosc442.halls7800.entity.Monster;
-import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.entity.Npc;
 import edu.towson.cosc442.halls7800.item.Potion;
-import edu.towson.cosc442.halls7800.item.QuestItem;
 import edu.towson.cosc442.halls7800.progression.AchievementTracker;
 import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.quest.Quest;
@@ -240,52 +238,7 @@ public class GameSession {
      * @param killer who defeated it, or {@code null} (e.g. it died of poison)
      */
     public void killMonster(Monster monster, Creature killer) {
-        contents().removeMonster(monster);
-        scheduler.remove(monster);
-        signal(monster.isBoss() ? GameEvent.Type.BOSS_DEFEATED : GameEvent.Type.CREATURE_DIED, monster.position());
-        if (monster.stolenGold() > 0) {
-            contents().addItem(monster.position(), new Gold(monster.stolenGold()));
-            messageIfVisible(monster.position(), "Your stolen gold spills onto the floor.");
-        }
-        if (monster.type() == MonsterType.HOLLOW_REGISTRAR) {
-            Position altar = floor.positionsOf(Terrain.ALTAR).stream().findFirst().orElse(monster.position());
-            contents().addItem(altar, new QuestItem(QuestItem.Kind.DIPLOMA, 1));
-            message("The Hollow Registrar dissolves into a drift of blank forms. On the altar, the Diploma of "
-                    + "Ascendance shines in black and gold.");
-        } else if (monster.isBoss()) {
-            message(monster.subject() + " falls! The seal on the stairs below is broken.");
-        }
-        if (monster.isBoss()) {
-            stats.recordBoss();
-            achievements.onBossDefeated(this);
-        }
-        boolean byCompanion = killer instanceof Companion;
-        if (byCompanion) {
-            companion.recordKill();
-        }
-        if (killer != null && (killer.isPlayer() || byCompanion)) {
-            message((byCompanion ? Companion.NAME + " defeats " : "You defeat ") + monster.object() + ".");
-            player.recordKill();
-            stats.recordKill(monster.type());
-            quests.onMonsterKilled(monster.type());
-            for (String text : player.gainExperience(monster.type().experience(), rng(RandomStream.EFFECTS))) {
-                message(text);
-                if (text.startsWith("Welcome to level")) {
-                    signal(GameEvent.Type.LEVEL_UP, player.position());
-                }
-            }
-            Item drop = itemGenerator.monsterDrop(floor.depth(), rng(RandomStream.LOOT));
-            if (drop == null && player.hasPerk(Perk.SCAVENGER)) {
-                drop = itemGenerator.monsterDrop(floor.depth(), rng(RandomStream.LOOT));
-            }
-            if (drop != null) {
-                contents().addItem(monster.position(), drop);
-                messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("drop") + " "
-                        + drop.describe(identification) + ".");
-            }
-        } else {
-            messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("collapse") + ".");
-        }
+        MonsterDeaths.handle(this, monster, killer);
     }
 
     /**
