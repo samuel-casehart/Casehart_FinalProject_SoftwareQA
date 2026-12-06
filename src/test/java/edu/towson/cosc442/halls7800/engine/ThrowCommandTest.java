@@ -118,6 +118,39 @@ class ThrowCommandTest {
         assertEquals(near, target);
     }
 
+    /** A chasm blocks the flight but not the view: the dart lands in front of it and can be picked up. */
+    @Test
+    void aBlockedDartFallsShortAndLandsWhereItStopped() {
+        game.floor().setTerrain(new Position(3, 1), edu.towson.cosc442.halls7800.world.Terrain.CHASM);
+        int darts = give(new ThrownWeapon(ThrownWeapon.Kind.DART, 5));
+        Monster rat = addMonster(MonsterType.GIANT_RAT, new Position(4, 1));
+
+        CommandResult result = game.submit(new ThrowCommand(darts));
+
+        assertTrue(result.performed());
+        assertEquals(1, game.itemsAt(new Position(2, 1)).size());
+        assertTrue(game.itemsAt(new Position(4, 1)).isEmpty());
+        assertEquals(MonsterType.GIANT_RAT.maxHp(), rat.hp());
+        assertTrue(game.messages().all().stream().anyMatch(e -> e.text().equals("The dart falls short.")));
+    }
+
+    /** Of two monsters at the same distance, the one listed first stays the target. */
+    @Test
+    void aTieInDistanceKeepsTheFirstMonsterFound() {
+        FixedFloorSource source = new FixedFloorSource()
+                .add("Room",
+                        "#######",
+                        "#.....#",
+                        "#.@...#",
+                        "#.....#",
+                        "#######");
+        game = new GameSession(1L, source, "Tester");
+        Monster first = addMonster(MonsterType.GIANT_RAT, new Position(4, 1));
+        addMonster(MonsterType.GIANT_RAT, new Position(4, 3));
+
+        assertEquals(first, ThrowCommand.nearestTarget(game));
+    }
+
     @Test
     void throwIsEncodedForSavesWithItsSlot() {
         assertEquals("T:4", new ThrowCommand(4).encode());
