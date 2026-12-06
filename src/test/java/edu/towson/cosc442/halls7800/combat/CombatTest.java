@@ -296,6 +296,32 @@ class CombatTest {
         assertEquals(0, game.stats().damageDealt());
     }
 
+    /** A monster's attack on Doc is signalled like Doc's own attacks, so it is heard (#32). */
+    @Test
+    void aMonsterHittingDocIsReportedAsAHit() {
+        assertTrue(game.recruitCompanion());
+        Companion doc = game.companion();
+        int hp = doc.hp();
+        rolls(0, 50, 0, 0); // Doc wears armor: the last roll is how much it stops (none)
+
+        Combat.attackWith(game, rat, doc, HIT_3, false);
+
+        assertEquals(hp - 3, doc.hp());
+        assertEquals(List.of(GameEvent.Type.ATTACK_HIT), eventTypes());
+        assertEquals(0, game.stats().damageTaken());
+    }
+
+    @Test
+    void aMonsterMissingDocIsReportedAsAMiss() {
+        assertTrue(game.recruitCompanion());
+        Companion doc = game.companion();
+        rolls(99);
+
+        Combat.attackWith(game, rat, doc, HIT_3, false);
+
+        assertEquals(List.of(GameEvent.Type.ATTACK_MISSED), eventTypes());
+    }
+
     @Test
     void aCompanionThatIsKnockedOutGoesHome() {
         assertTrue(game.recruitCompanion());
