@@ -9,9 +9,7 @@ import edu.towson.cosc442.halls7800.progression.AchievementTracker;
 import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.quest.QuestLog;
 import edu.towson.cosc442.halls7800.quest.Shop;
-import edu.towson.cosc442.halls7800.world.Trap;
 import edu.towson.cosc442.halls7800.entity.Player;
-import edu.towson.cosc442.halls7800.item.Gold;
 import edu.towson.cosc442.halls7800.item.Identification;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.item.ItemGenerator;
@@ -23,7 +21,6 @@ import edu.towson.cosc442.halls7800.world.FieldOfView;
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.FloorView;
 import edu.towson.cosc442.halls7800.world.Position;
-import edu.towson.cosc442.halls7800.world.Terrain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -245,45 +242,7 @@ public class GameSession {
      * @param to destination; legality is the caller's responsibility
      */
     public void moveCreature(Creature creature, Position to) {
-        creature.setPosition(to);
-        Hazards.enter(this, creature, to);
-        Terrain terrain = floor.terrainAt(to);
-        if (terrain == Terrain.WATER) {
-            boolean wasBurning = creature.effects().has(EffectType.BURNING);
-            creature.applyEffect(EffectType.WET, 5, 0);
-            if (wasBurning) {
-                messageIfVisible(to, creature.subject() + " " + creature.verb("douse") + " the flames.");
-            }
-        }
-        if (creature.isPlayer()) {
-            collectGoldAndLook(to);
-            publish(new GameEvent(GameEvent.Type.PLAYER_MOVED, null, to, floor.depth()));
-            Trap trap = contents().trapAt(to);
-            if (trap != null) {
-                Traps.trigger(this, trap);
-            } else {
-                Traps.passiveSearch(this);
-            }
-        }
-    }
-
-    /** Scoops up any gold at the player's feet and mentions what else lies there. */
-    private void collectGoldAndLook(Position at) {
-        for (Item item : List.copyOf(contents().itemsAt(at))) {
-            if (item instanceof Gold gold) {
-                contents().removeItem(at, gold);
-                player.addGold(gold.quantity());
-                signal(GameEvent.Type.GOLD_PICKED_UP, at);
-                stats.addGoldCollected(gold.quantity());
-                message("You pick up " + gold.quantity() + " gold.");
-            }
-        }
-        List<Item> rest = contents().itemsAt(at);
-        if (rest.size() == 1) {
-            message("You see " + rest.get(0).describe(identification) + " here.");
-        } else if (rest.size() > 1) {
-            message("Several items lie here.");
-        }
+        Footsteps.enter(this, creature, to);
     }
 
     // ----- items -----
