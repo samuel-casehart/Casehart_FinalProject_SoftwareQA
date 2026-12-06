@@ -80,8 +80,10 @@ public final class CombatResolver {
         int absorbed = damage - afterShield;
         int dealt = defender.takeDamage(afterShield);
 
+        // Only damage that got past the shield can carry an on-hit effect (#5). A fully absorbed hit
+        // therefore makes no effect roll, which changes the combat stream from that point on.
         EffectType inflicted = null;
-        if (damage > 0 && defender.isAlive() && attack.onHitEffect() != null
+        if (afterShield > 0 && defender.isAlive() && attack.onHitEffect() != null
                 && rng.nextInt(100) < attack.onHitPercent()) {
             EffectManager.Outcome outcome = defender.applyEffect(attack.onHitEffect(),
                     attack.effectDuration(), attack.effectMagnitude());
