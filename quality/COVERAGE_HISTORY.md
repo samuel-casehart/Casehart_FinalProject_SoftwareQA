@@ -27,6 +27,7 @@ permanent record. "Excl. UI" leaves out the `ui`, `ui.audio` and `app` packages 
 | 2026-12-05 | c3818cf | #5 fix: shields stop on-hit effects | 104 | 56.1% | 51.9% | 74.1% | 64.0% | 14.1%* | 43.5%* |
 | 2026-12-06 | 5c1c693 | #6 fix: quest items counted by quantity | 110 | 56.4% | 52.1% | 74.5% | 64.3% | 14.7%* | 44.8%* |
 | 2026-12-06 | 01116b1 | #8 feature: throwable potions | 157 | 57.6% | 54.1% | 76.0% | 66.6% | 16.9%* | 46.6%* |
+| 2026-12-06 | 6ec35ec | #7 characterization tests; gate raised to 60% / 55% | 378 | 64.0% | 61.0% | 84.5% | 75.2% | 27.6%* | 62.6%* |
 
 \* Measured with the light determinism suite that PIT uses (2 seeds, 300 actions; see
 `DeterminismTest.LIGHT`). The determinism tests run a lot of code but only compare the game with
