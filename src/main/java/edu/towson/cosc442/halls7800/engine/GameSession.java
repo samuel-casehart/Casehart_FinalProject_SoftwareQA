@@ -71,8 +71,7 @@ public class GameSession {
     private final AchievementTracker achievements = new AchievementTracker();
     private Shop shop;
     private boolean shopOpen;
-    private Companion companion;
-    private boolean companionResting;
+    private final Party party = new Party();
     private Floor floor;
     private GamePhase phase = GamePhase.PLAYING;
     private int turn;
@@ -214,7 +213,7 @@ public class GameSession {
      */
     public boolean isOccupied(Position p) {
         return player.position().equals(p) || monsterAt(p) != null || contents().npcAt(p) != null
-                || (companion != null && companion.position().equals(p));
+                || (party.companion() != null && party.companion().position().equals(p));
     }
 
     /**
@@ -344,12 +343,12 @@ public class GameSession {
 
     /** @return Doc the tiger cub, or {@code null} if Doc has not joined (or is resting) */
     public Companion companion() {
-        return companion;
+        return party.companion();
     }
 
     /** @return {@code true} if Doc was knocked out and is resting in the Atrium */
     public boolean isCompanionResting() {
-        return companionResting;
+        return party.isResting();
     }
 
     /**
@@ -358,43 +357,12 @@ public class GameSession {
      * @return {@code true} if Doc joined
      */
     public boolean recruitCompanion() {
-        if (companion != null || companionResting) {
-            return false;
-        }
-        companion = new Companion(player.position());
-        companion.syncLevel(player.level());
-        placeCompanionNear(player.position());
-        return true;
+        return party.recruit(this);
     }
 
     /** Doc has been knocked out: Doc leaves the floor and waits in the Atrium. */
     public void companionKnockedOut() {
-        if (companion == null) {
-            return;
-        }
-        scheduler.remove(companion);
-        companion = null;
-        companionResting = true;
-        message(Companion.NAME + " yelps and scampers back up to the Atrium to rest.");
-    }
-
-    private void placeCompanionNear(Position center) {
-        scheduler.remove(companion);
-        Position spot = null;
-        for (Position p : center.neighbors()) {
-            if (floor.isPassable(p) && monsterAt(p) == null && contents().npcAt(p) == null && !p.equals(center)) {
-                spot = p;
-                break;
-            }
-        }
-        if (spot == null) {
-            companion = null;
-            companionResting = true;
-            message(Companion.NAME + " can't squeeze in beside you and heads back to the Atrium.");
-            return;
-        }
-        companion.setPosition(spot);
-        scheduler.add(companion, GameRules.NORMAL_ACTION_COST / 2);
+        party.knockedOut(this);
     }
 
     // ----- quests, shop, perks, bosses -----
@@ -599,15 +567,7 @@ public class GameSession {
         Position arrival = descending || target.exit() == null ? target.entrance() : target.exit();
         player.setPosition(arrival);
         scheduleMonstersOnCurrentFloor();
-        if (companionResting && targetDepth == GameRules.HUB_DEPTH) {
-            companionResting = false;
-            companion = new Companion(arrival);
-            companion.syncLevel(player.level());
-            message(Companion.NAME + " bounds over from the tiger statue, fully rested!");
-        }
-        if (companion != null) {
-            placeCompanionNear(arrival);
-        }
+        party.followTo(this, arrival, targetDepth);
         deepestReached = Math.max(deepestReached, targetDepth);
         refreshVisibility();
         String verb = descending ? "descend to" : "climb back up to";
