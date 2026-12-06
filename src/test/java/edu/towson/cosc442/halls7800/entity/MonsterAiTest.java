@@ -499,6 +499,24 @@ class MonsterAiTest {
         assertEquals(after, sprite.state());
     }
 
+    /**
+     * A monster that stops running while it can see the player hunts the player where they are now
+     * (#31): with no trail at all (it was frightened before it ever hunted), or with an old one.
+     */
+    @ParameterizedTest
+    @CsvSource({"-1, -1", "9, 2"})
+    void aRecoveredMonsterHuntsThePlayerItCanSee(int trailX, int trailY) {
+        floor(OPEN);
+        Monster rat = place(MonsterType.GIANT_RAT, 5, 1, Monster.State.FLEEING);
+        rat.setLastKnownPlayerPosition(trailX < 0 ? null : new Position(trailX, trailY));
+
+        act(rat);
+
+        assertEquals(Monster.State.HUNTING, rat.state());
+        assertEquals(game.player().position(), rat.lastKnownPlayerPosition());
+        assertEquals(3, distanceToPlayer(rat));
+    }
+
     @Test
     void aFrightenedMonsterRunsEvenAtFullHealth() {
         floor(OPEN);

@@ -30,6 +30,7 @@ permanent record. "Excl. UI" leaves out the `ui`, `ui.audio` and `app` packages 
 | 2026-12-06 | 6ec35ec | #7 characterization tests; gate raised to 60% / 55% | 378 | 64.0% | 61.0% | 84.5% | 75.2% | 27.6%* | 62.6%* |
 | 2026-12-06 | 9b902b9 | #13 refactor: five pieces moved out of `GameSession`, with tests | 418 | 65.0% | 62.0% | 85.5% | 76.3% | 30.1%* | 66.0%* |
 | 2026-12-06 | 7ca20f3 | #10 tests for `MonsterAi` | 467 | 65.3% | 62.5% | 85.9% | 77.0% | 33.2%* | 70.1%* |
+| 2026-12-06 | 4004244 | #31 fix: a recovered monster hunts the player it sees | 469 | 65.3% | 62.6% | 85.9% | 77.0% | 33.2%* | 70.2%* |
 
 \* Measured with the light determinism suite that PIT uses (2 seeds, 300 actions; see
 `DeterminismTest.LIGHT`). The determinism tests run a lot of code but only compare the game with
