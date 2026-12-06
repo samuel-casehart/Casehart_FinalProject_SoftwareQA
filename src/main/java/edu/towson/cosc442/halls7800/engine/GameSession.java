@@ -69,8 +69,7 @@ public class GameSession {
     private final RunStats stats = new RunStats();
     private final List<String> recording = new ArrayList<>();
     private final AchievementTracker achievements = new AchievementTracker();
-    private Shop shop;
-    private boolean shopOpen;
+    private final ShopCounter shopCounter = new ShopCounter();
     private final Party party = new Party();
     private Floor floor;
     private GamePhase phase = GamePhase.PLAYING;
@@ -393,6 +392,15 @@ public class GameSession {
         return Collections.unmodifiableList(recording);
     }
 
+    /**
+     * Records an action that is not a {@link Command} (shopping, choosing a perk) for replay.
+     *
+     * @param token the action's token (see {@link CommandCodec})
+     */
+    void record(String token) {
+        recording.add(token);
+    }
+
     /** @return {@code true} if this is the Orientation tutorial rather than a real run */
     public boolean isTutorial() {
         return floorSource.isTutorial();
@@ -431,28 +439,22 @@ public class GameSession {
 
     /** @return the Atrium shop, stocked on first use */
     public Shop shop() {
-        if (shop == null) {
-            shop = new Shop(itemGenerator, SeedDeriver.rngFor(seed, SeedDeriver.RUN_WIDE, RandomStream.SHOP));
-        }
-        return shop;
+        return shopCounter.shop(this);
     }
 
     /** Opens the shop screen (after talking to the shopkeeper). */
     public void openShop() {
-        shopOpen = true;
+        shopCounter.open();
     }
 
     /** Closes the shop screen. */
     public void closeShop() {
-        if (shopOpen) {
-            recording.add("SHOP:CLOSE");
-        }
-        shopOpen = false;
+        shopCounter.close(this);
     }
 
     /** @return {@code true} while the shop screen is open */
     public boolean isShopOpen() {
-        return shopOpen;
+        return shopCounter.isOpen();
     }
 
     /**
@@ -462,13 +464,7 @@ public class GameSession {
      * @return what happened
      */
     public String buy(int index) {
-        if (!shopOpen) {
-            return "The shop is closed.";
-        }
-        recording.add("BUY:" + index);
-        String text = shop().buy(index, player, identification);
-        message(text);
-        return text;
+        return shopCounter.buy(this, index);
     }
 
     /**
@@ -478,14 +474,7 @@ public class GameSession {
      * @return what happened
      */
     public String sell(int slot) {
-        if (!shopOpen) {
-            return "The shop is closed.";
-        }
-        recording.add("SELL:" + slot);
-        Item item = player.inventory().get(slot);
-        String text = item == null ? "You don't have that item." : shop().sell(item, player, identification);
-        message(text);
-        return text;
+        return shopCounter.sell(this, slot);
     }
 
     /**
@@ -497,7 +486,7 @@ public class GameSession {
     public boolean choosePerk(Perk perk) {
         boolean granted = player.choosePerk(perk, rng(RandomStream.EFFECTS));
         if (granted) {
-            recording.add("PERK:" + perk.name());
+            record("PERK:" + perk.name());
             message("You gain the " + perk.title() + " perk: " + perk.description());
         }
         return granted;
