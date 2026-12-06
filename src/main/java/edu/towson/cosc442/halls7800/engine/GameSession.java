@@ -4,24 +4,16 @@ import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Companion;
 import edu.towson.cosc442.halls7800.entity.Creature;
 import edu.towson.cosc442.halls7800.entity.Monster;
-import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.entity.Npc;
-import edu.towson.cosc442.halls7800.item.Potion;
-import edu.towson.cosc442.halls7800.item.QuestItem;
 import edu.towson.cosc442.halls7800.progression.AchievementTracker;
 import edu.towson.cosc442.halls7800.progression.Perk;
-import edu.towson.cosc442.halls7800.quest.Quest;
 import edu.towson.cosc442.halls7800.quest.QuestLog;
 import edu.towson.cosc442.halls7800.quest.Shop;
-import edu.towson.cosc442.halls7800.world.Trap;
 import edu.towson.cosc442.halls7800.entity.Player;
-import edu.towson.cosc442.halls7800.item.Armor;
-import edu.towson.cosc442.halls7800.item.Gold;
 import edu.towson.cosc442.halls7800.item.Identification;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.item.ItemGenerator;
 import edu.towson.cosc442.halls7800.item.Wand;
-import edu.towson.cosc442.halls7800.item.Weapon;
 import edu.towson.cosc442.halls7800.util.RandomStream;
 import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.util.SeedDeriver;
@@ -29,7 +21,6 @@ import edu.towson.cosc442.halls7800.world.FieldOfView;
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.FloorView;
 import edu.towson.cosc442.halls7800.world.Position;
-import edu.towson.cosc442.halls7800.world.Terrain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -71,10 +62,8 @@ public class GameSession {
     private final RunStats stats = new RunStats();
     private final List<String> recording = new ArrayList<>();
     private final AchievementTracker achievements = new AchievementTracker();
-    private Shop shop;
-    private boolean shopOpen;
-    private Companion companion;
-    private boolean companionResting;
+    private final ShopCounter shopCounter = new ShopCounter();
+    private final Party party = new Party();
     private Floor floor;
     private GamePhase phase = GamePhase.PLAYING;
     private int turn;
@@ -107,15 +96,7 @@ public class GameSession {
         this.identification = new Identification(rng(RandomStream.IDENTIFY));
         this.floor = obtainFloor(GameRules.HUB_DEPTH);
         this.player = new Player(playerName, floor.entrance());
-        giveStartingKit();
-        quests.get(Quest.Id.DIPLOMA).start();
-        if (difficulty.bonusHp() != 0) {
-            player.setMaxHp(player.maxHp() + difficulty.bonusHp());
-            player.heal(player.maxHp());
-        }
-        for (int i = 0; i < difficulty.extraHealingPotions(); i++) {
-            player.inventory().add(new Potion(Potion.Kind.HEALING, 1));
-        }
+        RunSetup.prepare(this, difficulty);
         scheduler.add(player, 0);
         scheduleMonstersOnCurrentFloor();
         refreshVisibility();
@@ -216,7 +197,7 @@ public class GameSession {
      */
     public boolean isOccupied(Position p) {
         return player.position().equals(p) || monsterAt(p) != null || contents().npcAt(p) != null
-                || (companion != null && companion.position().equals(p));
+                || (party.companion() != null && party.companion().position().equals(p));
     }
 
     /**
@@ -240,52 +221,7 @@ public class GameSession {
      * @param killer who defeated it, or {@code null} (e.g. it died of poison)
      */
     public void killMonster(Monster monster, Creature killer) {
-        contents().removeMonster(monster);
-        scheduler.remove(monster);
-        signal(monster.isBoss() ? GameEvent.Type.BOSS_DEFEATED : GameEvent.Type.CREATURE_DIED, monster.position());
-        if (monster.stolenGold() > 0) {
-            contents().addItem(monster.position(), new Gold(monster.stolenGold()));
-            messageIfVisible(monster.position(), "Your stolen gold spills onto the floor.");
-        }
-        if (monster.type() == MonsterType.HOLLOW_REGISTRAR) {
-            Position altar = floor.positionsOf(Terrain.ALTAR).stream().findFirst().orElse(monster.position());
-            contents().addItem(altar, new QuestItem(QuestItem.Kind.DIPLOMA, 1));
-            message("The Hollow Registrar dissolves into a drift of blank forms. On the altar, the Diploma of "
-                    + "Ascendance shines in black and gold.");
-        } else if (monster.isBoss()) {
-            message(monster.subject() + " falls! The seal on the stairs below is broken.");
-        }
-        if (monster.isBoss()) {
-            stats.recordBoss();
-            achievements.onBossDefeated(this);
-        }
-        boolean byCompanion = killer instanceof Companion;
-        if (byCompanion) {
-            companion.recordKill();
-        }
-        if (killer != null && (killer.isPlayer() || byCompanion)) {
-            message((byCompanion ? Companion.NAME + " defeats " : "You defeat ") + monster.object() + ".");
-            player.recordKill();
-            stats.recordKill(monster.type());
-            quests.onMonsterKilled(monster.type());
-            for (String text : player.gainExperience(monster.type().experience(), rng(RandomStream.EFFECTS))) {
-                message(text);
-                if (text.startsWith("Welcome to level")) {
-                    signal(GameEvent.Type.LEVEL_UP, player.position());
-                }
-            }
-            Item drop = itemGenerator.monsterDrop(floor.depth(), rng(RandomStream.LOOT));
-            if (drop == null && player.hasPerk(Perk.SCAVENGER)) {
-                drop = itemGenerator.monsterDrop(floor.depth(), rng(RandomStream.LOOT));
-            }
-            if (drop != null) {
-                contents().addItem(monster.position(), drop);
-                messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("drop") + " "
-                        + drop.describe(identification) + ".");
-            }
-        } else {
-            messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("collapse") + ".");
-        }
+        MonsterDeaths.handle(this, monster, killer);
     }
 
     /**
@@ -306,45 +242,7 @@ public class GameSession {
      * @param to destination; legality is the caller's responsibility
      */
     public void moveCreature(Creature creature, Position to) {
-        creature.setPosition(to);
-        Hazards.enter(this, creature, to);
-        Terrain terrain = floor.terrainAt(to);
-        if (terrain == Terrain.WATER) {
-            boolean wasBurning = creature.effects().has(EffectType.BURNING);
-            creature.applyEffect(EffectType.WET, 5, 0);
-            if (wasBurning) {
-                messageIfVisible(to, creature.subject() + " " + creature.verb("douse") + " the flames.");
-            }
-        }
-        if (creature.isPlayer()) {
-            collectGoldAndLook(to);
-            publish(new GameEvent(GameEvent.Type.PLAYER_MOVED, null, to, floor.depth()));
-            Trap trap = contents().trapAt(to);
-            if (trap != null) {
-                Traps.trigger(this, trap);
-            } else {
-                Traps.passiveSearch(this);
-            }
-        }
-    }
-
-    /** Scoops up any gold at the player's feet and mentions what else lies there. */
-    private void collectGoldAndLook(Position at) {
-        for (Item item : List.copyOf(contents().itemsAt(at))) {
-            if (item instanceof Gold gold) {
-                contents().removeItem(at, gold);
-                player.addGold(gold.quantity());
-                signal(GameEvent.Type.GOLD_PICKED_UP, at);
-                stats.addGoldCollected(gold.quantity());
-                message("You pick up " + gold.quantity() + " gold.");
-            }
-        }
-        List<Item> rest = contents().itemsAt(at);
-        if (rest.size() == 1) {
-            message("You see " + rest.get(0).describe(identification) + " here.");
-        } else if (rest.size() > 1) {
-            message("Several items lie here.");
-        }
+        Footsteps.enter(this, creature, to);
     }
 
     // ----- items -----
@@ -391,12 +289,12 @@ public class GameSession {
 
     /** @return Doc the tiger cub, or {@code null} if Doc has not joined (or is resting) */
     public Companion companion() {
-        return companion;
+        return party.companion();
     }
 
     /** @return {@code true} if Doc was knocked out and is resting in the Atrium */
     public boolean isCompanionResting() {
-        return companionResting;
+        return party.isResting();
     }
 
     /**
@@ -405,43 +303,12 @@ public class GameSession {
      * @return {@code true} if Doc joined
      */
     public boolean recruitCompanion() {
-        if (companion != null || companionResting) {
-            return false;
-        }
-        companion = new Companion(player.position());
-        companion.syncLevel(player.level());
-        placeCompanionNear(player.position());
-        return true;
+        return party.recruit(this);
     }
 
     /** Doc has been knocked out: Doc leaves the floor and waits in the Atrium. */
     public void companionKnockedOut() {
-        if (companion == null) {
-            return;
-        }
-        scheduler.remove(companion);
-        companion = null;
-        companionResting = true;
-        message(Companion.NAME + " yelps and scampers back up to the Atrium to rest.");
-    }
-
-    private void placeCompanionNear(Position center) {
-        scheduler.remove(companion);
-        Position spot = null;
-        for (Position p : center.neighbors()) {
-            if (floor.isPassable(p) && monsterAt(p) == null && contents().npcAt(p) == null && !p.equals(center)) {
-                spot = p;
-                break;
-            }
-        }
-        if (spot == null) {
-            companion = null;
-            companionResting = true;
-            message(Companion.NAME + " can't squeeze in beside you and heads back to the Atrium.");
-            return;
-        }
-        companion.setPosition(spot);
-        scheduler.add(companion, GameRules.NORMAL_ACTION_COST / 2);
+        party.knockedOut(this);
     }
 
     // ----- quests, shop, perks, bosses -----
@@ -470,6 +337,15 @@ public class GameSession {
      */
     public List<String> recording() {
         return Collections.unmodifiableList(recording);
+    }
+
+    /**
+     * Records an action that is not a {@link Command} (shopping, choosing a perk) for replay.
+     *
+     * @param token the action's token (see {@link CommandCodec})
+     */
+    void record(String token) {
+        recording.add(token);
     }
 
     /** @return {@code true} if this is the Orientation tutorial rather than a real run */
@@ -510,28 +386,22 @@ public class GameSession {
 
     /** @return the Atrium shop, stocked on first use */
     public Shop shop() {
-        if (shop == null) {
-            shop = new Shop(itemGenerator, SeedDeriver.rngFor(seed, SeedDeriver.RUN_WIDE, RandomStream.SHOP));
-        }
-        return shop;
+        return shopCounter.shop(this);
     }
 
     /** Opens the shop screen (after talking to the shopkeeper). */
     public void openShop() {
-        shopOpen = true;
+        shopCounter.open();
     }
 
     /** Closes the shop screen. */
     public void closeShop() {
-        if (shopOpen) {
-            recording.add("SHOP:CLOSE");
-        }
-        shopOpen = false;
+        shopCounter.close(this);
     }
 
     /** @return {@code true} while the shop screen is open */
     public boolean isShopOpen() {
-        return shopOpen;
+        return shopCounter.isOpen();
     }
 
     /**
@@ -541,13 +411,7 @@ public class GameSession {
      * @return what happened
      */
     public String buy(int index) {
-        if (!shopOpen) {
-            return "The shop is closed.";
-        }
-        recording.add("BUY:" + index);
-        String text = shop().buy(index, player, identification);
-        message(text);
-        return text;
+        return shopCounter.buy(this, index);
     }
 
     /**
@@ -557,14 +421,7 @@ public class GameSession {
      * @return what happened
      */
     public String sell(int slot) {
-        if (!shopOpen) {
-            return "The shop is closed.";
-        }
-        recording.add("SELL:" + slot);
-        Item item = player.inventory().get(slot);
-        String text = item == null ? "You don't have that item." : shop().sell(item, player, identification);
-        message(text);
-        return text;
+        return shopCounter.sell(this, slot);
     }
 
     /**
@@ -576,22 +433,10 @@ public class GameSession {
     public boolean choosePerk(Perk perk) {
         boolean granted = player.choosePerk(perk, rng(RandomStream.EFFECTS));
         if (granted) {
-            recording.add("PERK:" + perk.name());
+            record("PERK:" + perk.name());
             message("You gain the " + perk.title() + " perk: " + perk.description());
         }
         return granted;
-    }
-
-    private void giveStartingKit() {
-        for (Item item : itemGenerator.startingKit()) {
-            player.inventory().add(item);
-            identification.identify(item);
-            if (item instanceof Weapon w && player.weapon() == null) {
-                player.setWeapon(w);
-            } else if (item instanceof Armor a && player.wornArmor() == null) {
-                player.setWornArmor(a);
-            }
-        }
     }
 
     /**
@@ -646,15 +491,7 @@ public class GameSession {
         Position arrival = descending || target.exit() == null ? target.entrance() : target.exit();
         player.setPosition(arrival);
         scheduleMonstersOnCurrentFloor();
-        if (companionResting && targetDepth == GameRules.HUB_DEPTH) {
-            companionResting = false;
-            companion = new Companion(arrival);
-            companion.syncLevel(player.level());
-            message(Companion.NAME + " bounds over from the tiger statue, fully rested!");
-        }
-        if (companion != null) {
-            placeCompanionNear(arrival);
-        }
+        party.followTo(this, arrival, targetDepth);
         deepestReached = Math.max(deepestReached, targetDepth);
         refreshVisibility();
         String verb = descending ? "descend to" : "climb back up to";
