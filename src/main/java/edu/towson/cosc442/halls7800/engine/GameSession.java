@@ -5,21 +5,17 @@ import edu.towson.cosc442.halls7800.entity.Companion;
 import edu.towson.cosc442.halls7800.entity.Creature;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.Npc;
-import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.progression.AchievementTracker;
 import edu.towson.cosc442.halls7800.progression.Perk;
-import edu.towson.cosc442.halls7800.quest.Quest;
 import edu.towson.cosc442.halls7800.quest.QuestLog;
 import edu.towson.cosc442.halls7800.quest.Shop;
 import edu.towson.cosc442.halls7800.world.Trap;
 import edu.towson.cosc442.halls7800.entity.Player;
-import edu.towson.cosc442.halls7800.item.Armor;
 import edu.towson.cosc442.halls7800.item.Gold;
 import edu.towson.cosc442.halls7800.item.Identification;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.item.ItemGenerator;
 import edu.towson.cosc442.halls7800.item.Wand;
-import edu.towson.cosc442.halls7800.item.Weapon;
 import edu.towson.cosc442.halls7800.util.RandomStream;
 import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.util.SeedDeriver;
@@ -103,15 +99,7 @@ public class GameSession {
         this.identification = new Identification(rng(RandomStream.IDENTIFY));
         this.floor = obtainFloor(GameRules.HUB_DEPTH);
         this.player = new Player(playerName, floor.entrance());
-        giveStartingKit();
-        quests.get(Quest.Id.DIPLOMA).start();
-        if (difficulty.bonusHp() != 0) {
-            player.setMaxHp(player.maxHp() + difficulty.bonusHp());
-            player.heal(player.maxHp());
-        }
-        for (int i = 0; i < difficulty.extraHealingPotions(); i++) {
-            player.inventory().add(new Potion(Potion.Kind.HEALING, 1));
-        }
+        RunSetup.prepare(this, difficulty);
         scheduler.add(player, 0);
         scheduleMonstersOnCurrentFloor();
         refreshVisibility();
@@ -490,18 +478,6 @@ public class GameSession {
             message("You gain the " + perk.title() + " perk: " + perk.description());
         }
         return granted;
-    }
-
-    private void giveStartingKit() {
-        for (Item item : itemGenerator.startingKit()) {
-            player.inventory().add(item);
-            identification.identify(item);
-            if (item instanceof Weapon w && player.weapon() == null) {
-                player.setWeapon(w);
-            } else if (item instanceof Armor a && player.wornArmor() == null) {
-                player.setWornArmor(a);
-            }
-        }
     }
 
     /**
