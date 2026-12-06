@@ -32,10 +32,12 @@ Use `./mvnw` (macOS/Linux) or `.\mvnw.cmd` (Windows). Never install or call a gl
 ./mvnw -DtargetClasses='edu.towson.cosc442.halls7800.engine.Traps*' \
        org.pitest:pitest-maven:mutationCoverage     # PIT on one class (fast)
 ./mvnw compile spotbugs:spotbugs                    # SpotBugs (target/spotbugsXml.xml)
+./mvnw compile pmd:pmd pmd:cpd                      # PMD metrics + CPD (target/pmd.xml, target/cpd.xml)
 ```
 
-Known environment issue: PMD 7.17 cannot read Java 26 class files. Run PMD on JDK 25 or older. The
-project itself compiles for Java 17 (`maven.compiler.release`); CI uses Java 17.
+PMD 7.17's bundled ASM cannot read Java 26 class files; the pom adds ASM 9.11 to the PMD plugin so
+it runs on any local JDK. The project itself compiles for Java 17 (`maven.compiler.release`); CI uses
+Java 17. Measure refactorings with PMD (see [`quality/TASK4_PMD.md`](quality/TASK4_PMD.md)).
 
 ## Architecture
 
