@@ -29,4 +29,31 @@ class ReplayRunnerTest {
         assertEquals(original.player().position(), restored.player().position());
         assertEquals(original.render(), restored.render());
     }
+
+    /** The Easter egg (#9) is saved and replayed like anything else: same name, same messages. */
+    @Test
+    void theProfessorsRunReplaysExactly() {
+        GameSession original = GameFactory.newGame(42L, "Dehlinger", Difficulty.UNDERGRADUATE);
+        new ScriptedPlayer(42L).play(original, 300, () -> { });
+
+        RunRecord saved = RunRecord.parse(RunRecord.of(original).toText());
+        GameSession restored = ReplayRunner.replay(saved);
+
+        assertEquals("Professor Dehlinger", saved.playerName());
+        assertEquals(GameStateSnapshot.of(original), GameStateSnapshot.of(restored));
+    }
+
+    /** Apart from what is said, the professor's game is the same game as anyone's on that seed. */
+    @Test
+    void theProfessorPlaysTheSameDungeon() {
+        GameSession professor = GameFactory.newGame(42L, "Dehlinger", Difficulty.UNDERGRADUATE);
+        GameSession student = GameFactory.newGame(42L, "Ada", Difficulty.UNDERGRADUATE);
+        new ScriptedPlayer(42L).play(professor, 300, () -> { });
+        new ScriptedPlayer(42L).play(student, 300, () -> { });
+
+        assertEquals(student.render(), professor.render());
+        assertEquals(student.turn(), professor.turn());
+        assertEquals(student.player().hp(), professor.player().hp());
+        assertEquals(student.player().position(), professor.player().position());
+    }
 }

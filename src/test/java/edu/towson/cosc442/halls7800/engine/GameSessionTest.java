@@ -7,6 +7,7 @@ import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -44,5 +45,28 @@ class GameSessionTest {
 
         assertEquals(Terrain.DOOR_OPEN, game.floor().terrainAt(new Position(3, 1)));
         assertEquals(new Position(2, 1), game.player().position());
+    }
+
+    // ---- the professor (#9) ----
+
+    private static List<String> openingMessages(String name) {
+        GameSession session = new GameSession(1L, new FixedFloorSource().add("Room", "#####", "#@..#", "#####"), name);
+        return session.messages().all().stream().map(MessageLog.Entry::text).toList();
+    }
+
+    @Test
+    void theProfessorIsWelcomedBack() {
+        assertEquals(List.of(
+                "You stand in the Atrium of the Halls of 7800, deep beneath Towson University. Somewhere far below "
+                        + "lies the Diploma.",
+                "Welcome back, Professor Dehlinger. The Halls have gone untested for far too long. Word in the "
+                        + "Atrium is that the Tiger who built this place is hoping for an A."),
+                openingMessages("dehlinger"));
+    }
+
+    @Test
+    void anyoneElseGetsTheUsualWelcomeOnly() {
+        assertEquals(List.of("You stand in the Atrium of the Halls of 7800, deep beneath Towson University. "
+                + "Somewhere far below lies the Diploma."), openingMessages("Ada"));
     }
 }

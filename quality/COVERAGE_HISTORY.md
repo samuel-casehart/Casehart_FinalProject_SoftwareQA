@@ -37,6 +37,7 @@ permanent record. "Excl. UI" leaves out the `ui`, `ui.audio` and `app` packages 
 | 2026-12-06 | c41cc3a | #12 hand-drawn layouts made unmodifiable; layout golden master | 745 | 66.9% | 66.1% | 88.0% | 81.4% | 45.0%* | 85.5%* |
 | 2026-12-06 | 45274cc | #14 four most complex methods split; `MoveCommandTest` | 775 | 67.3% | 66.8% | 88.5% | 82.3% | 46.2%* | 86.2%* |
 | 2026-12-06 | 8b4b7db | #15 engine duplication removed; `WandZapperTest`, `DropCommandTest` | 794 | 68.0% | 67.6% | 89.4% | 83.3% | 46.9%* | 86.7%* |
+| 2026-12-06 | 5ae532c | #9 Easter egg: the Dehlinger name, test-first | 821 | 68.0% | 67.7% | 89.4% | 83.4% | 47.1%* | 86.9%* |
 
 \* Measured with the light determinism suite that PIT uses (2 seeds, 300 actions; see
 `DeterminismTest.LIGHT`). The determinism tests run a lot of code but only compare the game with

@@ -67,6 +67,16 @@ class ConversationsTest {
         return new GameSession(7800L, new FixedFloorSource().add("Atrium", layout), "Tester");
     }
 
+    /** The same room, for an adventurer named Dehlinger (the Easter egg, #9). */
+    private void playAsTheProfessor() {
+        game = new GameSession(7800L, new FixedFloorSource().add("Atrium",
+                "#############",
+                "#....@......#",
+                "#############"), "Dehlinger");
+        player = game.player();
+        quests = game.quests();
+    }
+
     private String talkTo(Npc.Role role) {
         return Conversations.talk(game, new Npc(role, BESIDE));
     }
@@ -564,5 +574,50 @@ class ConversationsTest {
     @Test
     void theZombieKidLikesTurtles() {
         assertEquals("Zombie Kid: \"I like turtles.\"", talkTo(Npc.Role.ZOMBIE_KID));
+    }
+
+    // ---- the professor (#9) ----
+
+    @Test
+    void theZombieKidAsksTheProfessorAboutTheFinal() {
+        playAsTheProfessor();
+
+        assertEquals("Zombie Kid: \"Professor! Is this going to be on the final?\" He leans in. \"Also, the "
+                + "student who made this says they'd really appreciate a good grade.\"", talkTo(Npc.Role.ZOMBIE_KID));
+    }
+
+    /** The note comes with the Scribe's first words; the quest starts as usual. */
+    @Test
+    void theScribeSlipsTheProfessorANote() {
+        playAsTheProfessor();
+
+        String said = talkTo(Npc.Role.SCRIBE);
+
+        assertEquals(Quest.State.ACTIVE, quests.state(Quest.Id.TRANSLATION));
+        assertEquals("Scribe Irani: \"Every scroll in the Halls is written in a language of its own. Learn to read "
+                + "five kinds and you'll understand the place far better. Bring me anything you can't read; I'll "
+                + "decipher it for 30 gold.\" Scribe Irani slips you a folded note: \"For Professor Dehlinger: "
+                + "this game has nearly 800 tests, every one of them passing, and no known critical bugs. "
+                + "Please grade accordingly.\"", said);
+    }
+
+    @Test
+    void theScribePassesTheNoteOnlyOnce() {
+        playAsTheProfessor();
+        talkTo(Npc.Role.SCRIBE);
+
+        String said = talkTo(Npc.Role.SCRIBE);
+
+        assertEquals("Scribe Irani: \"Everything you carry already reads plainly. Bring me something with a "
+                + "strange label.\" You can read 0 of 5 kinds of scroll so far.", said);
+    }
+
+    /** Everyone else talks to the professor as to anyone. */
+    @Test
+    void theOtherResidentsTalkAsUsual() {
+        String toTester = talkTo(Npc.Role.LOREMASTER);
+        playAsTheProfessor();
+
+        assertEquals(toTester, talkTo(Npc.Role.LOREMASTER));
     }
 }
