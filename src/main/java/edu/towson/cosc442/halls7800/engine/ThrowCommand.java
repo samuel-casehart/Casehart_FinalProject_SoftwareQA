@@ -6,9 +6,7 @@ import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
-import edu.towson.cosc442.halls7800.world.LineOfSight;
 import edu.towson.cosc442.halls7800.world.Position;
-import java.util.List;
 
 /**
  * Throws one missile or potion from a pack slot at the nearest visible monster within range. A
@@ -43,9 +41,7 @@ public record ThrowCommand(int slot) implements Command {
         }
         ThrownWeapon missiles = (ThrownWeapon) item;
         ThrownWeapon one = (ThrownWeapon) player.inventory().removeOne(missiles);
-        List<Position> flight = LineOfSight.trajectory(session.floor(), player.position(), target.position(),
-                ThrownWeapon.RANGE);
-        Position landing = flight.isEmpty() ? player.position() : flight.get(flight.size() - 1);
+        Position landing = Targeting.landing(session, target.position(), ThrownWeapon.RANGE);
         if (landing.equals(target.position())) {
             Combat.attackWith(session, player, target, one.profile(player.accuracy()), true);
             session.placeItem(target.position(), one);
@@ -61,17 +57,6 @@ public record ThrowCommand(int slot) implements Command {
      * @return the closest visible monster within throwing range with a clear line, or {@code null}
      */
     static Monster nearestTarget(GameSession session) {
-        Position from = session.player().position();
-        Monster best = null;
-        int bestDistance = Integer.MAX_VALUE;
-        for (Monster m : session.monsters()) {
-            int d = from.distanceTo(m.position());
-            if (d <= ThrownWeapon.RANGE && d < bestDistance && session.currentFloor().isVisible(m.position())
-                    && LineOfSight.isClear(session.floor(), from, m.position())) {
-                best = m;
-                bestDistance = d;
-            }
-        }
-        return best;
+        return Targeting.nearestVisible(session, ThrownWeapon.RANGE);
     }
 }

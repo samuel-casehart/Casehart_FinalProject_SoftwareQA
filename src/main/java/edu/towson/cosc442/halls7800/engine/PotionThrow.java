@@ -6,9 +6,7 @@ import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.item.ThrownWeapon;
-import edu.towson.cosc442.halls7800.world.LineOfSight;
 import edu.towson.cosc442.halls7800.world.Position;
-import java.util.List;
 
 /**
  * Throwing a potion at a monster (Throwable Potions, {@code FEATURES.md} Option A).
@@ -51,9 +49,7 @@ final class PotionThrow {
         Player player = session.player();
         Potion potion = (Potion) player.inventory().removeOne(stack);
         String name = potion.name(session.identification());
-        List<Position> flight = LineOfSight.trajectory(session.floor(), player.position(), target.position(),
-                ThrownWeapon.RANGE);
-        Position landing = flight.isEmpty() ? player.position() : flight.get(flight.size() - 1);
+        Position landing = Targeting.landing(session, target.position(), ThrownWeapon.RANGE);
         if (potion.kind() == Potion.Kind.LIQUID_FIRE) {
             Hazards.ignite(session, landing);
         }
