@@ -39,19 +39,33 @@ public record MoveCommand(Direction direction) implements Command {
 
     @Override
     public CommandResult execute(GameSession session) {
+        Direction actual = chooseDirection(session);
+        boolean stumbled = actual != direction;
+        Position target = session.player().position().step(actual);
+        CommandResult bumped = bumpInto(session, target, actual, stumbled);
+        return bumped != null ? bumped : enter(session, target, actual, stumbled);
+    }
+
+    /** The direction actually taken: a confused player sometimes stumbles a random way. */
+    private Direction chooseDirection(GameSession session) {
+        if (session.player().effects().has(EffectType.CONFUSED)
+                && session.rng(RandomStream.EFFECTS).percent(MonsterAi.CONFUSED_PERCENT)) {
+            return Direction.values()[session.rng(RandomStream.EFFECTS).nextInt(Direction.values().length)];
+        }
+        return direction;
+    }
+
+    /**
+     * Walking into someone: swapping places with Doc, talking to a character or attacking a
+     * monster.
+     *
+     * @return the result, or {@code null} if nobody the player can bump into stands there
+     */
+    private static CommandResult bumpInto(GameSession session, Position target, Direction actual, boolean stumbled) {
         Player player = session.player();
         Floor floor = session.floor();
-        int cost = player.actionCost();
-        Direction actual = direction;
-        boolean stumbled = false;
-        if (player.effects().has(EffectType.CONFUSED)
-                && session.rng(RandomStream.EFFECTS).percent(MonsterAi.CONFUSED_PERCENT)) {
-            actual = Direction.values()[session.rng(RandomStream.EFFECTS).nextInt(Direction.values().length)];
-            stumbled = actual != direction;
-        }
-
         Position from = player.position();
-        Position target = from.step(actual);
+        int cost = player.actionCost();
         Companion doc = session.companion();
         if (doc != null && doc.position().equals(target) && floor.canStep(from, actual, false)) {
             doc.setPosition(from);
@@ -64,15 +78,23 @@ public record MoveCommand(Direction direction) implements Command {
             return CommandResult.acted(cost, Conversations.talk(session, npc));
         }
         Monster monster = session.monsterAt(target);
-        if (monster != null) {
-            if (!floor.canStep(from, actual, false)) {
-                return stumbled ? CommandResult.acted(cost, "You stumble about in confusion.")
-                        : CommandResult.rejected("You can't reach " + monster.object() + " from here.");
-            }
-            Combat.attack(session, player, monster, false);
-            return CommandResult.acted(player.attackCost());
-        }
+        return monster == null ? null : attack(session, monster, actual, stumbled);
+    }
 
+    private static CommandResult attack(GameSession session, Monster monster, Direction actual, boolean stumbled) {
+        Player player = session.player();
+        if (!session.floor().canStep(player.position(), actual, false)) {
+            return stumbled ? CommandResult.acted(player.actionCost(), "You stumble about in confusion.")
+                    : CommandResult.rejected("You can't reach " + monster.object() + " from here.");
+        }
+        Combat.attack(session, player, monster, false);
+        return CommandResult.acted(player.attackCost());
+    }
+
+    /** Stepping onto the target tile, or opening, unlocking or bumping into what is there. */
+    private static CommandResult enter(GameSession session, Position target, Direction actual, boolean stumbled) {
+        Floor floor = session.floor();
+        int cost = session.player().actionCost();
         if (!floor.isInBounds(target)) {
             return CommandResult.rejected("You can't go that way.");
         }
@@ -81,27 +103,30 @@ public record MoveCommand(Direction direction) implements Command {
             return openDoor(session, floor, target, actual, cost);
         }
         if (terrain == Terrain.DOOR_LOCKED) {
-            if (stumbled) {
-                return CommandResult.acted(cost, "You stumble into a locked door.");
-            }
-            return unlock(session, player, floor, target, cost);
+            return stumbled ? CommandResult.acted(cost, "You stumble into a locked door.")
+                    : unlock(session, session.player(), floor, target, cost);
         }
-        if (!floor.canStep(from, actual, false)) {
-            if (stumbled) {
-                return CommandResult.acted(cost, "You stumble into the " + terrain.description() + ".");
-            }
-            if (terrain.isPassable()) {
-                return CommandResult.rejected("You can't squeeze through diagonally there.");
-            }
-            return CommandResult.rejected("There is a " + terrain.description() + " in the way.");
+        if (!floor.canStep(session.player().position(), actual, false)) {
+            return blocked(terrain, stumbled, cost);
         }
+        return arrive(session, target, terrain, stumbled, cost);
+    }
 
-        session.moveCreature(player, target);
-        if (terrain == Terrain.WATER) {
-            cost += GameRules.WATER_EXTRA_COST;
+    private static CommandResult blocked(Terrain terrain, boolean stumbled, int cost) {
+        if (stumbled) {
+            return CommandResult.acted(cost, "You stumble into the " + terrain.description() + ".");
         }
-        String message = stumbled ? "You stumble in confusion." : arrivalMessage(terrain);
-        return CommandResult.acted(cost, message);
+        if (terrain.isPassable()) {
+            return CommandResult.rejected("You can't squeeze through diagonally there.");
+        }
+        return CommandResult.rejected("There is a " + terrain.description() + " in the way.");
+    }
+
+    private static CommandResult arrive(GameSession session, Position target, Terrain terrain, boolean stumbled,
+                                        int cost) {
+        session.moveCreature(session.player(), target);
+        int total = terrain == Terrain.WATER ? cost + GameRules.WATER_EXTRA_COST : cost;
+        return CommandResult.acted(total, stumbled ? "You stumble in confusion." : arrivalMessage(terrain));
     }
 
     private static CommandResult unlock(GameSession session, Player player, Floor floor, Position door, int cost) {
