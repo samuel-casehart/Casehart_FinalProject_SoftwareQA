@@ -87,11 +87,11 @@ class ProceduralFloorSourceTest {
 
         assertEquals(Zone.ATRIUM.title(), atrium.name());
         assertEquals(0, atrium.depth());
-        assertEquals(FixedLayouts.ATRIUM[0].length(), atrium.width());
-        assertEquals(FixedLayouts.ATRIUM.length, atrium.height());
+        assertEquals(FixedLayouts.ATRIUM.get(0).length(), atrium.width());
+        assertEquals(FixedLayouts.ATRIUM.size(), atrium.height());
         assertEquals(Zone.SANCTUM.title(), sanctum.name());
         assertEquals(10, sanctum.depth());
-        assertEquals(FixedLayouts.SANCTUM.length, sanctum.height());
+        assertEquals(FixedLayouts.SANCTUM.size(), sanctum.height());
     }
 
     /** A generated floor comes from the run seed and the depth only. */
