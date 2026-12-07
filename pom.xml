@@ -134,6 +134,8 @@
                 <version>4.10.4.1</version>
                 <configuration>
                     <xmlOutput>true</xmlOutput>
+                    <!-- Triaged findings, each with its reason (Issue #18). CI fails on any other. -->
+                    <excludeFilterFile>quality/spotbugs-exclude.xml</excludeFilterFile>
                 </configuration>
             </plugin>
             <plugin>
