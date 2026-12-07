@@ -16,6 +16,7 @@ goal is to measurably improve the quality of an AI-developed beta, with evidence
 | [`quality/baseline/`](quality/baseline/) | Starting quality metrics. Do not edit; they are the "before" evidence. |
 | [`quality/ISSUE_LOG.md`](quality/ISSUE_LOG.md) | Every defect: what found it, root cause, fix, regression test |
 | [`quality/COVERAGE_HISTORY.md`](quality/COVERAGE_HISTORY.md) | Tests, coverage and mutation score after each change |
+| [`quality/FINAL_REASSESSMENT.md`](quality/FINAL_REASSESSMENT.md) | Phase 8: every baseline measure rerun and compared, and the remaining risks |
 | [`quality/UI_COVERAGE_DECISION.md`](quality/UI_COVERAGE_DECISION.md) | Why UI code is outside the coverage targets, the risk left, and the manual smoke test |
 | [`BUGS.md`](BUGS.md) | Beta-user bug reports (unverified) |
 | [`FEATURES.md`](FEATURES.md) | Product-owner feature requests with acceptance criteria |

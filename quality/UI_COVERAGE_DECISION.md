@@ -1,7 +1,8 @@
 # Decision: UI code is outside the coverage targets
 
 Issue #19. This records why the JavaFX code has no unit tests, what that leaves untested, and how
-the risk is kept small. It is listed as a remaining risk in the final reassessment.
+the risk is kept small. It is listed as a remaining risk in the
+[final reassessment](FINAL_REASSESSMENT.md#remaining-risks).
 
 ## Scope
 
