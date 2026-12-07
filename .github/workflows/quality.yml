@@ -2,7 +2,7 @@ name: Quality
 
 # Runs on every push and pull request. Four jobs run in parallel:
 #   tests     - build, all tests, JaCoCo coverage and the coverage gate (./mvnw verify)
-#   spotbugs  - static analysis; fails on any high-priority finding
+#   spotbugs  - static analysis; fails on any finding not triaged in quality/spotbugs-exclude.xml
 #   pmd       - PMD complexity/design metrics and CPD duplication; fails on any high-priority finding
 #   mutation  - PIT mutation testing (reported, not gated)
 # Each job uploads its report as an artifact and writes a summary comparing the run with the
@@ -77,13 +77,14 @@ jobs:
       - name: Run SpotBugs
         run: ./mvnw -B compile spotbugs:spotbugs
 
-      - name: Write the summary and fail on high-priority findings
+      - name: Write the summary and fail on any untriaged finding
         run: >
           python3 .github/scripts/quality_summary.py
           --title "Static analysis (SpotBugs)"
           --spotbugs target/spotbugsXml.xml
           --baseline quality/baseline/metrics.json
           --fail-on-spotbugs-high
+          --fail-on-spotbugs-any
           >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the SpotBugs report

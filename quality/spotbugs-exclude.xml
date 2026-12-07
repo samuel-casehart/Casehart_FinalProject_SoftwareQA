@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs findings that were triaged and accepted (Issue #18). Each entry names the class, the
+  bug pattern and the members it covers, so a new finding anywhere else still shows up in the
+  report. Every entry says why the finding is not fixed. Add an entry only with a reason, and
+  remove it when the design it describes changes.
+
+  Before this filter: 48 findings at the baseline. #12, #17 and #18 fixed 29; the 19 below are
+  accepted.
+-->
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/3.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
+
+  <!--
+    EI_EXPOSE_REP (6). GameSession is the game's shared state. Commands, combat, AI and the UI
+    change the player, the floor, the turn scheduler, the message log and the run statistics
+    through these getters; that is their purpose. Returning copies would break every command, and
+    read-only views would need a second API for each of them. The session is not shared across
+    trust boundaries.
+  -->
+  <Match>
+    <Class name="edu.towson.cosc442.halls7800.engine.GameSession"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Or>
+      <Method name="player"/>
+      <Method name="floor"/>
+      <Method name="currentFloor"/>
+      <Method name="scheduler"/>
+      <Method name="messages"/>
+      <Method name="stats"/>
+    </Or>
+  </Match>
+
+  <!--
+    EI_EXPOSE_REP / EI_EXPOSE_REP2 (5). Items are identified by object, not value: the weapon the
+    player wields is the same object as the one in the pack, and enchanting, cursing or dropping it
+    must affect that object. Copying the inventory, weapon or armor on get or set would break
+    equipping, dropping and save replay.
+  -->
+  <Match>
+    <Class name="edu.towson.cosc442.halls7800.entity.Player"/>
+    <Or>
+      <And>
+        <Bug pattern="EI_EXPOSE_REP"/>
+        <Or>
+          <Method name="inventory"/>
+          <Method name="weapon"/>
+          <Method name="wornArmor"/>
+        </Or>
+      </And>
+      <And>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Or>
+          <Method name="setWeapon"/>
+          <Method name="setWornArmor"/>
+        </Or>
+      </And>
+    </Or>
+  </Match>
+
+  <!--
+    EI_EXPOSE_REP (1). Status effects are added, ticked and removed by callers (potions, traps,
+    combat, the turn scheduler) through the creature's effect manager. It is part of the creature,
+    not a value to copy.
+  -->
+  <Match>
+    <Class name="edu.towson.cosc442.halls7800.entity.Creature"/>
+    <Bug pattern="EI_EXPOSE_REP"/>
+    <Method name="effects"/>
+  </Match>
+
+  <!--
+    CT_CONSTRUCTOR_THROW (2). Creature and Item are abstract bases with many subclasses, so they
+    cannot be final (their validated leaf classes were made final in #18). The finalizer attack
+    this pattern warns about needs untrusted code that subclasses them; the game loads none, has
+    no finalizers, and finalization is deprecated for removal.
+  -->
+  <Match>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    <Or>
+      <Class name="edu.towson.cosc442.halls7800.entity.Creature"/>
+      <Class name="edu.towson.cosc442.halls7800.item.Item"/>
+    </Or>
+  </Match>
+
+  <!--
+    UI (5). JavaFX screens hold the Stage, the game session and the title screen's achievement and
+    score records by reference, and TitleScreen hands its root node to the Stage to show. Sharing
+    these objects is how JavaFX screens work. UI code is not unit tested (see #19).
+  -->
+  <Match>
+    <Class name="edu.towson.cosc442.halls7800.app.HallsApp"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+    <Method name="start"/>
+  </Match>
+  <Match>
+    <Class name="edu.towson.cosc442.halls7800.ui.GameView"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+    <Method name="&lt;init&gt;"/>
+  </Match>
+  <Match>
+    <Class name="edu.towson.cosc442.halls7800.ui.TitleScreen"/>
+    <Or>
+      <And>
+        <Bug pattern="EI_EXPOSE_REP"/>
+        <Method name="root"/>
+      </And>
+      <And>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Method name="&lt;init&gt;"/>
+      </And>
+    </Or>
+  </Match>
+
+</FindBugsFilter>

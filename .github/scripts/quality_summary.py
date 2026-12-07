@@ -180,6 +180,8 @@ def main():
     parser.add_argument("--title", default="Quality report")
     parser.add_argument("--fail-on-spotbugs-high", action="store_true",
                         help="exit with status 1 if SpotBugs reports any high-priority finding")
+    parser.add_argument("--fail-on-spotbugs-any", action="store_true",
+                        help="exit with status 1 if SpotBugs reports any finding not in the exclude filter")
     parser.add_argument("--fail-on-pmd-high", action="store_true",
                         help="exit with status 1 if PMD reports any priority 1 or 2 finding")
     args = parser.parse_args()
@@ -219,9 +221,15 @@ def main():
         lines.append(row("SpotBugs high priority", s["spotbugs_high"], base, "spotbugs_high",
                          higher_is_better=False, percent=False))
         top = sorted(s["by_type"].items(), key=lambda item: -item[1])
-        notes.append("SpotBugs by type: " + ", ".join(f"`{name}` {count}" for name, count in top))
+        notes.append("SpotBugs by type: " + (", ".join(f"`{name}` {count}" for name, count in top) or "none"))
+        notes.append("Accepted findings are excluded by `quality/spotbugs-exclude.xml` (each with its reason) "
+                     "and are not counted here.")
         if args.fail_on_spotbugs_high and s["spotbugs_high"] > 0:
             notes.append(f"**Failed:** {s['spotbugs_high']} high-priority SpotBugs finding(s).")
+            exit_code = 1
+        if args.fail_on_spotbugs_any and s["spotbugs_total"] > 0:
+            notes.append(f"**Failed:** {s['spotbugs_total']} SpotBugs finding(s) not triaged in "
+                         "quality/spotbugs-exclude.xml. Fix them, or exclude them there with a reason.")
             exit_code = 1
 
     if args.pmd and os.path.exists(args.pmd):
