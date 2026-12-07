@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd-cpd xmlns="https://pmd-code.org/schema/cpd-report"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         pmdVersion="7.17.0"
+         timestamp="2026-12-06T23:24:55.3562155-05:00"
+         version="1.0.0"
+         xsi:schemaLocation="https://pmd-code.org/schema/cpd-report https://pmd.github.io/schema/cpd-report_1_0_0.xsd">
+   <file path="src/main/java/edu/towson/cosc442/halls7800/app/HallsApp.java"
+         totalNumberOfTokens="1052"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/app/Launcher.java"
+         totalNumberOfTokens="34"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/app/ReplayTool.java"
+         totalNumberOfTokens="816"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/combat/AttackProfile.java"
+         totalNumberOfTokens="147"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/combat/AttackResult.java"
+         totalNumberOfTokens="53"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/combat/Combat.java"
+         totalNumberOfTokens="1001"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/combat/CombatResolver.java"
+         totalNumberOfTokens="457"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/combat/DamageType.java"
+         totalNumberOfTokens="23"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/effect/EffectManager.java"
+         totalNumberOfTokens="971"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/effect/EffectType.java"
+         totalNumberOfTokens="290"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/effect/StatusEffect.java"
+         totalNumberOfTokens="189"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Actor.java"
+         totalNumberOfTokens="72"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/AsciiRenderer.java"
+         totalNumberOfTokens="262"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/CloseDoorCommand.java"
+         totalNumberOfTokens="299"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Command.java"
+         totalNumberOfTokens="15"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/CommandCodec.java"
+         totalNumberOfTokens="542"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/CommandResult.java"
+         totalNumberOfTokens="115"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Difficulty.java"
+         totalNumberOfTokens="238"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/DropCommand.java"
+         totalNumberOfTokens="176"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/EventBus.java"
+         totalNumberOfTokens="99"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Examiner.java"
+         totalNumberOfTokens="994"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/FloorContents.java"
+         totalNumberOfTokens="653"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/FloorSource.java"
+         totalNumberOfTokens="49"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Footsteps.java"
+         totalNumberOfTokens="384"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/GameEvent.java"
+         totalNumberOfTokens="68"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/GameEventListener.java"
+         totalNumberOfTokens="13"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/GamePhase.java"
+         totalNumberOfTokens="10"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/GameRules.java"
+         totalNumberOfTokens="61"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/GameSession.java"
+         totalNumberOfTokens="2270"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Hazards.java"
+         totalNumberOfTokens="594"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/ItemCommand.java"
+         totalNumberOfTokens="71"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/MessageLog.java"
+         totalNumberOfTokens="315"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/MonsterDeaths.java"
+         totalNumberOfTokens="662"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/MoveCommand.java"
+         totalNumberOfTokens="1166"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Party.java"
+         totalNumberOfTokens="340"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/PickUpCommand.java"
+         totalNumberOfTokens="288"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/PotionThrow.java"
+         totalNumberOfTokens="431"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/RunSetup.java"
+         totalNumberOfTokens="209"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/RunStats.java"
+         totalNumberOfTokens="294"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/SearchCommand.java"
+         totalNumberOfTokens="62"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/ShopCounter.java"
+         totalNumberOfTokens="259"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/StairsCommand.java"
+         totalNumberOfTokens="375"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Targeting.java"
+         totalNumberOfTokens="195"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/ThrowCommand.java"
+         totalNumberOfTokens="266"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/Traps.java"
+         totalNumberOfTokens="867"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/TurnScheduler.java"
+         totalNumberOfTokens="519"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/UseItemCommand.java"
+         totalNumberOfTokens="1719"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/WaitCommand.java"
+         totalNumberOfTokens="45"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/engine/WandZapper.java"
+         totalNumberOfTokens="491"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/BossAi.java"
+         totalNumberOfTokens="634"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/Companion.java"
+         totalNumberOfTokens="263"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/CompanionAi.java"
+         totalNumberOfTokens="605"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/Creature.java"
+         totalNumberOfTokens="725"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/Monster.java"
+         totalNumberOfTokens="537"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/MonsterAbilities.java"
+         totalNumberOfTokens="389"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/MonsterAi.java"
+         totalNumberOfTokens="2185"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/MonsterTrait.java"
+         totalNumberOfTokens="30"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/MonsterType.java"
+         totalNumberOfTokens="1935"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/Npc.java"
+         totalNumberOfTokens="400"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/Player.java"
+         totalNumberOfTokens="1503"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/entity/Professor.java"
+         totalNumberOfTokens="100"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/CorridorCarver.java"
+         totalNumberOfTokens="985"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/DungeonGenerator.java"
+         totalNumberOfTokens="537"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/FixedFloorSource.java"
+         totalNumberOfTokens="148"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/FixedLayouts.java"
+         totalNumberOfTokens="137"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/FloorValidator.java"
+         totalNumberOfTokens="477"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/GameFactory.java"
+         totalNumberOfTokens="123"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/LootPlacer.java"
+         totalNumberOfTokens="538"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/MonsterPopulator.java"
+         totalNumberOfTokens="667"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/ProceduralFloorSource.java"
+         totalNumberOfTokens="520"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/ResidentPlacer.java"
+         totalNumberOfTokens="596"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/RoomDecorator.java"
+         totalNumberOfTokens="1903"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/RoomPlacer.java"
+         totalNumberOfTokens="296"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/TrapPlacer.java"
+         totalNumberOfTokens="467"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/gen/TutorialFloorSource.java"
+         totalNumberOfTokens="482"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Armor.java"
+         totalNumberOfTokens="378"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/EquippableItem.java"
+         totalNumberOfTokens="190"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Food.java"
+         totalNumberOfTokens="308"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Gold.java"
+         totalNumberOfTokens="99"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Identification.java"
+         totalNumberOfTokens="566"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Inventory.java"
+         totalNumberOfTokens="567"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Item.java"
+         totalNumberOfTokens="294"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/ItemCategory.java"
+         totalNumberOfTokens="120"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/ItemGenerator.java"
+         totalNumberOfTokens="1027"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/KeyItem.java"
+         totalNumberOfTokens="160"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Potion.java"
+         totalNumberOfTokens="385"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/QuestItem.java"
+         totalNumberOfTokens="256"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Scroll.java"
+         totalNumberOfTokens="308"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/ThrownWeapon.java"
+         totalNumberOfTokens="392"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Wand.java"
+         totalNumberOfTokens="402"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/item/Weapon.java"
+         totalNumberOfTokens="595"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/persist/HighScoreTable.java"
+         totalNumberOfTokens="547"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/persist/LifetimeStats.java"
+         totalNumberOfTokens="1002"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/persist/ReplayRunner.java"
+         totalNumberOfTokens="127"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/persist/RunRecord.java"
+         totalNumberOfTokens="492"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/persist/SaveStore.java"
+         totalNumberOfTokens="717"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/progression/Achievement.java"
+         totalNumberOfTokens="190"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/progression/AchievementTracker.java"
+         totalNumberOfTokens="745"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/progression/Experience.java"
+         totalNumberOfTokens="183"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/progression/Perk.java"
+         totalNumberOfTokens="106"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/progression/ScoreCalculator.java"
+         totalNumberOfTokens="242"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/quest/Conversations.java"
+         totalNumberOfTokens="1699"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/quest/Quest.java"
+         totalNumberOfTokens="376"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/quest/QuestLog.java"
+         totalNumberOfTokens="551"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/quest/Shop.java"
+         totalNumberOfTokens="642"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/Camera.java"
+         totalNumberOfTokens="69"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/GameView.java"
+         totalNumberOfTokens="4638"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/InputMapper.java"
+         totalNumberOfTokens="304"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/Screen.java"
+         totalNumberOfTokens="21"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/SymbolLegend.java"
+         totalNumberOfTokens="1380"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/TileRenderer.java"
+         totalNumberOfTokens="6074"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/TitleScreen.java"
+         totalNumberOfTokens="2678"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/audio/AudioPlayer.java"
+         totalNumberOfTokens="744"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/audio/Sound.java"
+         totalNumberOfTokens="1079"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/audio/Synth.java"
+         totalNumberOfTokens="539"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/ui/audio/Tune.java"
+         totalNumberOfTokens="989"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/util/RandomStream.java"
+         totalNumberOfTokens="22"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/util/Rng.java"
+         totalNumberOfTokens="230"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/util/SeedDeriver.java"
+         totalNumberOfTokens="101"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/util/SplitMixRng.java"
+         totalNumberOfTokens="207"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/util/WeightedTable.java"
+         totalNumberOfTokens="321"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/Direction.java"
+         totalNumberOfTokens="364"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/FieldOfView.java"
+         totalNumberOfTokens="577"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/Floor.java"
+         totalNumberOfTokens="1430"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/FloorParser.java"
+         totalNumberOfTokens="299"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/FloorView.java"
+         totalNumberOfTokens="65"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/LineOfSight.java"
+         totalNumberOfTokens="396"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/Pathfinder.java"
+         totalNumberOfTokens="916"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/Position.java"
+         totalNumberOfTokens="292"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/Room.java"
+         totalNumberOfTokens="992"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/RoomType.java"
+         totalNumberOfTokens="18"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/Terrain.java"
+         totalNumberOfTokens="434"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/Trap.java"
+         totalNumberOfTokens="168"/>
+   <file path="src/main/java/edu/towson/cosc442/halls7800/world/Zone.java"
+         totalNumberOfTokens="796"/>
+   <duplication lines="25" tokens="68">
+      <file begintoken="38559"
+            column="5"
+            endcolumn="32"
+            endline="93"
+            endtoken="38626"
+            line="69"
+            path="src/main/java/edu/towson/cosc442/halls7800/item/Food.java"/>
+      <file begintoken="42744"
+            column="5"
+            endcolumn="32"
+            endline="108"
+            endtoken="42811"
+            line="84"
+            path="src/main/java/edu/towson/cosc442/halls7800/item/ThrownWeapon.java"/>
+      <codefragment><![CDATA[    }
+
+    @Override
+    public String name(Identification id) {
+        return kind.singular;
+    }
+
+    @Override
+    public String pluralName(Identification id) {
+        return kind.plural;
+    }
+
+    @Override
+    public int value() {
+        return kind.value;
+    }
+
+    @Override
+    public boolean isStackable() {
+        return true;
+    }
+
+    @Override
+    public boolean canStackWith(Item other) {
+        return other instanceof Food f && f.kind == kind;
+]]></codefragment>
+   </duplication>
+   <duplication lines="18" tokens="63">
+      <file begintoken="38006"
+            column="17"
+            endcolumn="29"
+            endline="89"
+            endtoken="38068"
+            line="72"
+            path="src/main/java/edu/towson/cosc442/halls7800/item/Armor.java"/>
+      <file begintoken="43635"
+            column="18"
+            endcolumn="29"
+            endline="111"
+            endtoken="43697"
+            line="94"
+            path="src/main/java/edu/towson/cosc442/halls7800/item/Weapon.java"/>
+      <codefragment><![CDATA[    public Armor(Kind kind, int upgrade, boolean known) {
+        super(upgrade, known);
+        this.kind = Objects.requireNonNull(kind, "kind");
+    }
+
+    /** @return the armor kind */
+    public Kind kind() {
+        return kind;
+    }
+
+    @Override
+    protected String kindName() {
+        return kind.displayName;
+    }
+
+    @Override
+    public ItemCategory category() {
+        return ItemCategory.ARMOR;
+]]></codefragment>
+   </duplication>
+   <duplication lines="5" tokens="59">
+      <file begintoken="65735"
+            column="27"
+            endcolumn="20"
+            endline="318"
+            endtoken="65793"
+            line="314"
+            path="src/main/java/edu/towson/cosc442/halls7800/ui/TitleScreen.java"/>
+      <file begintoken="66338"
+            column="28"
+            endcolumn="20"
+            endline="364"
+            endtoken="66396"
+            line="360"
+            path="src/main/java/edu/towson/cosc442/halls7800/ui/TitleScreen.java"/>
+      <codefragment><![CDATA[    private void drawStats(GraphicsContext g, double w) {
+        double x = Math.max(30, w / 2 - 380 * scale);
+        g.setFont(Font.font("Monospaced", FontWeight.BOLD, 17 * scale));
+        g.setFill(Color.web("#f2c14e"));
+        g.fillText("LIFETIME STATISTICS", x, 130 * scale);
+]]></codefragment>
+   </duplication>
+   <duplication lines="5" tokens="50">
+      <file begintoken="56012"
+            column="44"
+            endcolumn="20"
+            endline="557"
+            endtoken="56061"
+            line="553"
+            path="src/main/java/edu/towson/cosc442/halls7800/ui/GameView.java"/>
+      <file begintoken="57516"
+            column="44"
+            endcolumn="20"
+            endline="125"
+            endtoken="57565"
+            line="121"
+            path="src/main/java/edu/towson/cosc442/halls7800/ui/SymbolLegend.java"/>
+      <codefragment><![CDATA[        g.setFill(Color.web("#0b0b10", 0.93));
+        g.fillRect(20, 20, width - 40, height - 40);
+        g.setFill(Color.web("#f2c14e"));
+        g.setFont(Font.font("Monospaced", FontWeight.BOLD, 15));
+        g.fillText(title, 40, 50);
+]]></codefragment>
+   </duplication>
+</pmd-cpd>

@@ -107,7 +107,7 @@ public final class Floor implements FloorView {
      *
      * @param terrain terrain to fill with
      */
-    public final void fill(Terrain terrain) {
+    public void fill(Terrain terrain) {
         for (Terrain[] row : tiles) {
             java.util.Arrays.fill(row, terrain);
         }
