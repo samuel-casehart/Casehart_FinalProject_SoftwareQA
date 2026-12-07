@@ -63,80 +63,114 @@ public final class MonsterAi {
     public static int takeTurn(Monster monster, GameSession session) {
         int cost = monster.actionCost();
         Rng rng = session.rng(RandomStream.AI);
-        Floor floor = session.floor();
-
-        session.reportEffects(monster, monster.effects().tick(monster, floor.terrainAt(monster.position())));
-        if (!monster.isAlive()) {
-            session.killMonster(monster, null);
-            return cost;
-        }
-        if (monster.type().has(MonsterTrait.REGENERATES) && monster.hp() < monster.maxHp()
-                && rng.percent(REGEN_PERCENT)) {
-            monster.heal(1);
-        }
-        if (monster.type().has(MonsterTrait.STATIONARY)) {
-            return cost;
-        }
-        if (monster.isBoss()) {
-            BossAi.checkPhases(monster, session);
-        }
-        if (monster.effects().has(EffectType.STUNNED)) {
+        if (!startTurn(monster, session, rng)) {
             return cost;
         }
 
         Player player = session.player();
-        boolean seesPlayer = canSee(monster, player, floor);
+        boolean seesPlayer = canSee(monster, player, session.floor());
         switch (monster.state()) {
-            case SLEEPING -> {
-                if (seesPlayer && wakes(monster, player, rng)) {
-                    monster.setState(Monster.State.HUNTING);
-                    monster.setLastKnownPlayerPosition(player.position());
-                    session.messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("notice") + " you!");
-                    if (monster.isBoss()) {
-                        session.signal(GameEvent.Type.BOSS_AWAKENED, monster.position());
-                    }
-                }
-            }
-            case WANDERING -> {
-                if (seesPlayer) {
-                    monster.setState(Monster.State.HUNTING);
-                    monster.setLastKnownPlayerPosition(player.position());
-                    hunt(monster, session, rng, true);
-                } else {
-                    wander(monster, session, rng);
-                }
-            }
-            case HUNTING -> {
-                if (seesPlayer) {
-                    monster.setLastKnownPlayerPosition(player.position());
-                }
-                if (shouldFlee(monster)) {
-                    monster.setState(Monster.State.FLEEING);
-                    session.messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("turn") + " to flee!");
-                    flee(monster, session, rng);
-                } else {
-                    hunt(monster, session, rng, seesPlayer);
-                }
-            }
-            case FLEEING -> {
-                monster.countFleeingTurn();
-                int hpPercent = monster.hp() * 100 / monster.maxHp();
-                if (monster.fearTurns() > 0) {
-                    monster.countDownFear();
-                    flee(monster, session, rng);
-                } else if (hpPercent >= RECOVER_HP_PERCENT || monster.turnsFleeing() > MAX_FLEE_TURNS) {
-                    monster.setState(Monster.State.HUNTING);
-                    if (seesPlayer) {
-                        monster.setLastKnownPlayerPosition(player.position());
-                    }
-                    hunt(monster, session, rng, seesPlayer);
-                } else {
-                    flee(monster, session, rng);
-                }
-            }
+            case SLEEPING -> sleep(monster, session, rng, seesPlayer);
+            case WANDERING -> wanderOrSpot(monster, session, rng, seesPlayer);
+            case HUNTING -> keepHunting(monster, session, rng, seesPlayer);
+            case FLEEING -> keepFleeing(monster, session, rng, seesPlayer);
             default -> throw new IllegalStateException("Unknown state " + monster.state());
         }
         return cost;
+    }
+
+    /**
+     * What happens to a monster before it decides anything: its effects tick, it may die of them,
+     * regenerate, or be unable to act this turn.
+     *
+     * @return {@code true} if the monster goes on to act on its state
+     */
+    private static boolean startTurn(Monster monster, GameSession session, Rng rng) {
+        session.reportEffects(monster, monster.effects().tick(monster, session.floor().terrainAt(monster.position())));
+        if (!monster.isAlive()) {
+            session.killMonster(monster, null);
+            return false;
+        }
+        regenerate(monster, rng);
+        if (monster.type().has(MonsterTrait.STATIONARY)) {
+            return false;
+        }
+        if (monster.isBoss()) {
+            BossAi.checkPhases(monster, session);
+        }
+        return !monster.effects().has(EffectType.STUNNED);
+    }
+
+    private static void regenerate(Monster monster, Rng rng) {
+        if (monster.type().has(MonsterTrait.REGENERATES) && monster.hp() < monster.maxHp()
+                && rng.percent(REGEN_PERCENT)) {
+            monster.heal(1);
+        }
+    }
+
+    /** A sleeping monster that sees the player may wake and start hunting; it does not move this turn. */
+    private static void sleep(Monster monster, GameSession session, Rng rng, boolean seesPlayer) {
+        Player player = session.player();
+        if (seesPlayer && wakes(monster, player, rng)) {
+            monster.setState(Monster.State.HUNTING);
+            monster.setLastKnownPlayerPosition(player.position());
+            session.messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("notice") + " you!");
+            if (monster.isBoss()) {
+                session.signal(GameEvent.Type.BOSS_AWAKENED, monster.position());
+            }
+        }
+    }
+
+    /** A wandering monster that sees the player starts hunting at once; otherwise it wanders. */
+    private static void wanderOrSpot(Monster monster, GameSession session, Rng rng, boolean seesPlayer) {
+        if (seesPlayer) {
+            monster.setState(Monster.State.HUNTING);
+            monster.setLastKnownPlayerPosition(session.player().position());
+            hunt(monster, session, rng, true);
+        } else {
+            wander(monster, session, rng);
+        }
+    }
+
+    /** A hunting monster tracks the player and attacks or closes in, unless it is hurt enough to flee. */
+    private static void keepHunting(Monster monster, GameSession session, Rng rng, boolean seesPlayer) {
+        track(monster, session.player(), seesPlayer);
+        if (shouldFlee(monster)) {
+            monster.setState(Monster.State.FLEEING);
+            session.messageIfVisible(monster.position(), monster.subject() + " " + monster.verb("turn") + " to flee!");
+            flee(monster, session, rng);
+        } else {
+            hunt(monster, session, rng, seesPlayer);
+        }
+    }
+
+    /**
+     * A fleeing monster keeps running while it is afraid; once it has recovered or has fled too
+     * long, it turns and hunts again.
+     */
+    private static void keepFleeing(Monster monster, GameSession session, Rng rng, boolean seesPlayer) {
+        monster.countFleeingTurn();
+        if (monster.fearTurns() > 0) {
+            monster.countDownFear();
+            flee(monster, session, rng);
+        } else if (hasRecovered(monster)) {
+            monster.setState(Monster.State.HUNTING);
+            track(monster, session.player(), seesPlayer);
+            hunt(monster, session, rng, seesPlayer);
+        } else {
+            flee(monster, session, rng);
+        }
+    }
+
+    private static boolean hasRecovered(Monster monster) {
+        return monster.hp() * 100 / monster.maxHp() >= RECOVER_HP_PERCENT || monster.turnsFleeing() > MAX_FLEE_TURNS;
+    }
+
+    /** Remembers where the player is, if the monster can see them. */
+    private static void track(Monster monster, Player player, boolean seesPlayer) {
+        if (seesPlayer) {
+            monster.setLastKnownPlayerPosition(player.position());
+        }
     }
 
     /**
