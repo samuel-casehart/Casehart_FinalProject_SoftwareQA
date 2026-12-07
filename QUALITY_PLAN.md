@@ -182,34 +182,40 @@ item unblocks.
 
 ---
 
-## Current known work, by phase
+## Work by phase
 
-Each item is tracked as a GitHub Issue. Bug priorities are provisional until each bug has been
-reproduced by a failing test. The Issues are the live record; this table is the overview.
+Each item was tracked as a GitHub Issue, which holds the detail. Every item is done and every Issue
+is closed. Items found while working were triaged as described above and added to the phase they
+belonged to. Bug priorities were confirmed once each bug was reproduced by a failing test.
 
-| Phase | Item | Issue | Priority |
-|---|---|---|---|
-| 0 | Issue labels and templates, `AGENTS.md`, CI quality reports | done | – |
-| 0/5 | Integrate PMD (Task 4 new tool) | #16 | P3 |
-| 2 | Determinism tests: save, continue, replay (with traps and snares) | #1 | P1 |
-| 2 | Characterization tests for the classes involved in the bugs | #7 | P2 |
-| 3 | Bug 4: Continue restores the wrong state after a stun | #2 | P1 |
-| 3 | Bug 2: gold lost when buying with a full pack | #3 | P1 |
-| 3 | Bug 5: trapdoor skips the guardian | #4 | P2 |
-| 3 | Bug 1: shield does not stop poison | #5 | P2 |
-| 3 | Bug 3: Archivist counts a stack of pages as one | #6 | P2 |
-| 4 | Tests for `MonsterAi` (0% coverage) | #10 | P3 |
-| 4 | Assertions for dungeon generation (`gen` test strength 10.6%) | #11 | P3 |
-| 5 | Mutable static arrays in `FixedLayouts` | #12 | P3 |
-| 5 | Reduce `GameSession` size and coupling | #13 | P3 |
-| 5 | Simplify the most complex non-UI methods | #14 | P3 |
-| 5 | Duplicated throwing/zapping and item-selection code (before #8) | #15 | P3 |
-| 6 | Feature A: Throwable Potions | #8 | P2 |
-| 6 | Easter egg | #9 | P4 |
-| 7 | `CommandCodec` catches `NullPointerException` | #17 | P4 |
-| 7 | Remaining SpotBugs findings | #18 | P4 |
-| 7 | Record the decision to exclude UI code from coverage targets | #19 | P4 |
-| 8 | Final reassessment | – | – |
+| Phase | Item | Issue | Priority | Status |
+|---|---|---|---|---|
+| 0 | Issue labels and templates, `AGENTS.md`, CI quality reports | – | – | Done |
+| 0/5 | Integrate PMD (Task 4 new tool) | #16 | P3 | Done |
+| 2 | Determinism tests: save, continue, replay (with traps and snares) | #1 | P1 | Done |
+| 2 | Characterization tests for the classes involved in the bugs | #7 | P2 | Done |
+| 3 | Bug 4: Continue restores the wrong state after a stun | #2 | P1 | Done |
+| 3 | Bug 2: gold lost when buying with a full pack | #3 | P1 | Done |
+| 3 | Bug 5: trapdoor skips the guardian | #4 | P2 | Done |
+| 3 | Bug 1: shield does not stop poison | #5 | P2 | Done |
+| 3 | Bug 3: Archivist counts a stack of pages as one | #6 | P2 | Done |
+| 3 | Found by `MonsterAiTest`: a recovered fleeing monster ignores the player | #31 | P3 | Done |
+| 3 | Found by `CombatTest`: monster attacks on Doc make no hit or miss event | #32 | P4 | Done |
+| 3 | Found by `MoveCommandTest`: a confused player can stumble onto a character | #39 | P3 | Done |
+| 4 | Tests for `MonsterAi` (0% coverage) | #10 | P3 | Done |
+| 4 | Assertions for dungeon generation (`gen` test strength 10.6%) | #11 | P3 | Done |
+| 4 | Found during #11: the floor population classes have no tests | #35 | P3 | Done |
+| 5 | Mutable static arrays in `FixedLayouts` | #12 | P3 | Done |
+| 5 | Reduce `GameSession` size and coupling | #13 | P3 | Done |
+| 5 | Simplify the most complex non-UI methods | #14 | P3 | Done |
+| 5 | Duplicated throwing/zapping and item-selection code | #15 | P3 | Done |
+| 6 | Feature A: Throwable Potions | #8 | P2 | Done |
+| 6 | Easter egg | #9 | P4 | Done |
+| 7 | `CommandCodec` catches `NullPointerException` | #17 | P4 | Done |
+| 7 | Remaining SpotBugs findings | #18 | P4 | Done |
+| 7 | Record the decision to exclude UI code from coverage targets | #19 | P4 | Done |
+| 7 | Found during #19: unit test the UI helpers `InputMapper` and `Camera` | #45 | P4 | Done |
+| 8 | Final reassessment ([`quality/FINAL_REASSESSMENT.md`](quality/FINAL_REASSESSMENT.md)) | – | – | Done |
 
 Feature A (Throwable Potions) was chosen over Option B because it overlaps with planned work:
 `ThrowCommand` (0% coverage), `EffectManager` (bug 1) and the duplicated throwing code (#15).
