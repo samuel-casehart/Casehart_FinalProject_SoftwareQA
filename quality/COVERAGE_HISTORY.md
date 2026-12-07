@@ -32,6 +32,7 @@ permanent record. "Excl. UI" leaves out the `ui`, `ui.audio` and `app` packages 
 | 2026-12-06 | 7ca20f3 | #10 tests for `MonsterAi` | 467 | 65.3% | 62.5% | 85.9% | 77.0% | 33.2%* | 70.1%* |
 | 2026-12-06 | 4004244 | #31 fix: a recovered monster hunts the player it sees | 469 | 65.3% | 62.6% | 85.9% | 77.0% | 33.2%* | 70.2%* |
 | 2026-12-06 | 88874d0 | #32 fix: monster attacks on Doc are signalled | 471 | 65.3% | 62.6% | 85.9% | 77.1% | 33.2%* | 70.2%* |
+| 2026-12-06 | a8fa1e8 | #11 generation tests: exact values, golden master, properties | 634 | 65.8% | 64.7% | 86.5% | 79.7% | 40.3%* | 82.1%* |
 
 \* Measured with the light determinism suite that PIT uses (2 seeds, 300 actions; see
 `DeterminismTest.LIGHT`). The determinism tests run a lot of code but only compare the game with
