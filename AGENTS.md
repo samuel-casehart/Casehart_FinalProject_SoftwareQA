@@ -56,7 +56,7 @@ All code is under `src/main/java/edu/towson/cosc442/halls7800/`:
 | `persist` | Saves (`SaveStore`, `RunRecord`), replay (`ReplayRunner`), scores |
 | `progression` | Experience, perks, achievements, scoring |
 | `util` | `Rng` interface and `SplitMixRng`, seed derivation |
-| `ui`, `ui.audio`, `app` | JavaFX screens, rendering, sound, entry points. Not unit tested and outside the coverage targets; see [`quality/UI_COVERAGE_DECISION.md`](quality/UI_COVERAGE_DECISION.md). |
+| `ui`, `ui.audio`, `app` | JavaFX screens, rendering, sound, entry points. Outside the coverage targets; only the pure helpers `InputMapper` and `Camera` are unit tested; see [`quality/UI_COVERAGE_DECISION.md`](quality/UI_COVERAGE_DECISION.md). |
 
 ### Determinism is the most important invariant
 
@@ -94,9 +94,10 @@ The full procedure is in [`QUALITY_PLAN.md`](QUALITY_PLAN.md). The essentials:
 - **Arrange / Act / Assert**, separated by blank lines; one behavior per test.
 - Use `@ParameterizedTest` for input partitions, boundaries and combinations.
 - After changing a class, run PIT on it. Kill surviving mutants or note why they are equivalent.
-- Tests must be fast, independent and repeatable. No real files under `~/.halls7800`, no JavaFX, no
-  sleeping.
-- **Keep game logic out of UI classes.** UI code is not unit tested
+- Tests must be fast, independent and repeatable. No real files under `~/.halls7800`, no JavaFX
+  toolkit or screens, no sleeping. Plain JavaFX types such as the `KeyCode` enum are fine (see
+  `ui/InputMapperTest`).
+- **Keep game logic out of UI classes.** UI screens are not unit tested
   ([`quality/UI_COVERAGE_DECISION.md`](quality/UI_COVERAGE_DECISION.md)), so a rule that lives in a
   screen is a rule with no tests. Put it in the engine and have the screen call it.
 
