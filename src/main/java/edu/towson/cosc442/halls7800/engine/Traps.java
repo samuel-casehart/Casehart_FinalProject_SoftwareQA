@@ -38,10 +38,17 @@ public final class Traps {
         trap.reveal();
         session.stats().recordTrap();
         session.signal(GameEvent.Type.TRAP_TRIGGERED, session.player().position());
+        spring(session, trap.type(), session.rng(RandomStream.EFFECTS));
+        if (!session.player().isAlive()) {
+            session.playerKilled("killed by a " + trap.type().displayName());
+        }
+    }
+
+    /** What each kind of trap does to the player. */
+    private static void spring(GameSession session, Trap.Type type, Rng rng) {
         Player player = session.player();
         int depth = session.depth();
-        Rng rng = session.rng(RandomStream.EFFECTS);
-        switch (trap.type()) {
+        switch (type) {
             case SPIKE -> {
                 int damage = player.takeDamage(rng.nextInt(2, 4 + depth / 2));
                 session.message("Spikes shoot up from the floor! You take " + damage + " damage.");
@@ -50,46 +57,50 @@ public final class Traps {
                 player.applyEffect(EffectType.POISONED, 5, 1 + depth / 4);
                 session.message("A tiny needle pricks your foot. You are poisoned.");
             }
-            case FLAME_VENT -> {
-                for (Position p : player.position().neighbors()) {
-                    Hazards.ignite(session, p);
-                }
-                player.applyEffect(EffectType.BURNING, 3, 2);
-                session.message(player.effects().has(EffectType.BURNING)
-                        ? "A vent roars and engulfs you in flame!" : "A jet of flame hisses harmlessly off your wet clothes.");
-            }
-            case ALARM -> {
-                for (Monster m : session.monsters()) {
-                    m.alert();
-                    m.setLastKnownPlayerPosition(player.position());
-                }
-                session.message("A klaxon blares: \"BUILD FAILED! BUILD FAILED!\" Everything on this floor heard that.");
-            }
+            case FLAME_VENT -> flameVent(session, player);
+            case ALARM -> alarm(session, player);
             case TELEPORTER -> {
                 teleportPlayer(session, rng);
                 session.message("The floor glows and the room shifts around you!");
             }
-            case TRAPDOOR -> {
-                int damage = player.takeDamage(3);
-                if (player.isAlive() && session.livingBoss() != null) {
-                    // A living guardian seals the way down, trapdoors included (#4).
-                    session.message("A trapdoor creaks open beneath you, but a shimmering seal holds it shut. "
-                            + "You take " + damage + " damage.");
-                } else if (player.isAlive() && depth < session.deepestDepth() - 1) {
-                    session.message("The floor gives way beneath you! You fall, taking " + damage + " damage.");
-                    session.changeFloor(depth + 1);
-                } else {
-                    session.message("A trapdoor creaks open beneath you, but it is jammed. You take " + damage + " damage.");
-                }
-            }
+            case TRAPDOOR -> trapdoor(session, player, depth);
             case SNARE -> {
                 player.applyEffect(EffectType.STUNNED, 2, 0);
                 session.message("A snare snaps shut around your ankle. You're deadlocked!");
             }
-            default -> throw new IllegalStateException("Unknown trap " + trap.type());
+            default -> throw new IllegalStateException("Unknown trap " + type);
         }
-        if (!player.isAlive()) {
-            session.playerKilled("killed by a " + trap.type().displayName());
+    }
+
+    private static void flameVent(GameSession session, Player player) {
+        for (Position p : player.position().neighbors()) {
+            Hazards.ignite(session, p);
+        }
+        player.applyEffect(EffectType.BURNING, 3, 2);
+        session.message(player.effects().has(EffectType.BURNING)
+                ? "A vent roars and engulfs you in flame!" : "A jet of flame hisses harmlessly off your wet clothes.");
+    }
+
+    private static void alarm(GameSession session, Player player) {
+        for (Monster m : session.monsters()) {
+            m.alert();
+            m.setLastKnownPlayerPosition(player.position());
+        }
+        session.message("A klaxon blares: \"BUILD FAILED! BUILD FAILED!\" Everything on this floor heard that.");
+    }
+
+    /** The player falls to the next floor, unless the trapdoor is sealed by a guardian or jammed. */
+    private static void trapdoor(GameSession session, Player player, int depth) {
+        int damage = player.takeDamage(3);
+        if (player.isAlive() && session.livingBoss() != null) {
+            // A living guardian seals the way down, trapdoors included (#4).
+            session.message("A trapdoor creaks open beneath you, but a shimmering seal holds it shut. "
+                    + "You take " + damage + " damage.");
+        } else if (player.isAlive() && depth < session.deepestDepth() - 1) {
+            session.message("The floor gives way beneath you! You fall, taking " + damage + " damage.");
+            session.changeFloor(depth + 1);
+        } else {
+            session.message("A trapdoor creaks open beneath you, but it is jammed. You take " + damage + " damage.");
         }
     }
 
