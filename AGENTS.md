@@ -16,6 +16,7 @@ goal is to measurably improve the quality of an AI-developed beta, with evidence
 | [`quality/baseline/`](quality/baseline/) | Starting quality metrics. Do not edit; they are the "before" evidence. |
 | [`quality/ISSUE_LOG.md`](quality/ISSUE_LOG.md) | Every defect: what found it, root cause, fix, regression test |
 | [`quality/COVERAGE_HISTORY.md`](quality/COVERAGE_HISTORY.md) | Tests, coverage and mutation score after each change |
+| [`quality/UI_COVERAGE_DECISION.md`](quality/UI_COVERAGE_DECISION.md) | Why UI code is outside the coverage targets, the risk left, and the manual smoke test |
 | [`BUGS.md`](BUGS.md) | Beta-user bug reports (unverified) |
 | [`FEATURES.md`](FEATURES.md) | Product-owner feature requests with acceptance criteria |
 | [`HOW_TO_PLAY.md`](HOW_TO_PLAY.md) | Game rules: the specification for expected behavior |
@@ -54,7 +55,7 @@ All code is under `src/main/java/edu/towson/cosc442/halls7800/`:
 | `persist` | Saves (`SaveStore`, `RunRecord`), replay (`ReplayRunner`), scores |
 | `progression` | Experience, perks, achievements, scoring |
 | `util` | `Rng` interface and `SplitMixRng`, seed derivation |
-| `ui`, `ui.audio`, `app` | JavaFX screens, rendering, sound, entry points. Not unit tested. |
+| `ui`, `ui.audio`, `app` | JavaFX screens, rendering, sound, entry points. Not unit tested and outside the coverage targets; see [`quality/UI_COVERAGE_DECISION.md`](quality/UI_COVERAGE_DECISION.md). |
 
 ### Determinism is the most important invariant
 
@@ -94,6 +95,9 @@ The full procedure is in [`QUALITY_PLAN.md`](QUALITY_PLAN.md). The essentials:
 - After changing a class, run PIT on it. Kill surviving mutants or note why they are equivalent.
 - Tests must be fast, independent and repeatable. No real files under `~/.halls7800`, no JavaFX, no
   sleeping.
+- **Keep game logic out of UI classes.** UI code is not unit tested
+  ([`quality/UI_COVERAGE_DECISION.md`](quality/UI_COVERAGE_DECISION.md)), so a rule that lives in a
+  screen is a rule with no tests. Put it in the engine and have the screen call it.
 
 Test classes mirror the production package: `engine/Traps.java` → `engine/TrapsTest.java`.
 

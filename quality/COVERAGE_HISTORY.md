@@ -15,7 +15,8 @@ python .github/scripts/quality_summary.py --surefire target/surefire-reports \
 ```
 
 CI prints the same comparison in each run's job summary, but those runs expire, so this file is the
-permanent record. "Excl. UI" leaves out the `ui`, `ui.audio` and `app` packages (see #19).
+permanent record. "Excl. UI" leaves out the `ui`, `ui.audio` and `app` packages; [`UI_COVERAGE_DECISION.md`](UI_COVERAGE_DECISION.md)
+explains why (#19).
 
 | Date | Commit | Change | Tests | Line | Branch | Line excl. UI | Branch excl. UI | Mutation score | Test strength |
 |---|---|---|---|---|---|---|---|---|---|
