@@ -252,7 +252,7 @@ which are similar item classes left alone in #15, and two small UI duplicates.
 | #31 | A recovered fleeing monster ignores the player it sees | Found by `MonsterAiTest` (#10) | P3 | Fixed |
 | #32 | Monster attacks on Doc make no hit or miss event | Found by `CombatTest` (#10) | P4 | Fixed |
 | #17 | `CommandCodec` caught `NullPointerException` | Baseline (SpotBugs) | P4 | Fixed |
-| #39 | A confused player can stumble onto a character's tile | Found by `MoveCommandTest` (#14) | P3 | **Open** |
+| #39 | A confused player can stumble onto a character's tile | Found by `MoveCommandTest` (#14) | P3 | **Open** at this measurement; fixed afterwards (see below) |
 
 All five beta reports were reproduced by a failing test before they were fixed, and each test
 stays in the suite. Three more defects were found by the new tests, and one by SpotBugs. Details,
@@ -268,7 +268,7 @@ The determinism tests (`DeterminismTest`, 46 save-and-replay runs) passed on eve
 | Risk | Evidence | Priority | Mitigation or next step |
 |---|---|---|---|
 | **UI code is untested** (`ui`, `ui.audio`, `app`) | 1,474 lines, 0% coverage, 1,974 mutants; `GameView.keyPressed` complexity 39 | P4 | Deliberate ([UI_COVERAGE_DECISION.md](UI_COVERAGE_DECISION.md), #19): thin UI, rules in the engine, manual smoke test. The pure helpers `InputMapper` and `Camera` can be unit tested (#45). |
-| **Open defect #39** | A confused player can end on a character's tile | P3 | Reproduced and logged; the fix is not done. |
+| ~~**Open defect #39**~~ | A confused player could end on a character's tile | P3 | **Fixed after this reassessment** (`fddb826`): test-first, PIT `MoveCommand` 67/67. |
 | **`Player` is weakly tested** | 83.4% lines but a 35.8% mutation score: 45 mutants survive, 41 not covered | P3 | Exact-value tests for levelling, perks and equipment. |
 | **Some logic classes have little or no coverage** | `Examiner` 0%, `ScoreCalculator` 0%, `CloseDoorCommand` 15%, `LifetimeStats` 48%, `BossAi` 53%, `CompanionAi` 22 survivors, `AchievementTracker` 19 survivors | P3–P4 | Tests in the same style as #10 and #35. The score and achievements affect only records, not the game state. |
 | **`GameSession` coupling 40** | Still a God class | P3 | Accepted in #13: it is the stable API. Further extraction should keep its methods. |
@@ -277,11 +277,17 @@ The determinism tests (`DeterminismTest`, 46 save-and-replay runs) passed on eve
 | **PIT uses the light determinism suite** | 2 seeds and 300 actions instead of the full 46 runs | P4 | The full suite runs in every `test` and `verify`; PIT can't afford it per mutant. |
 | **CI depends on Maven Central** | Three jobs failed in #18 because downloads failed; reruns passed | P4 | Infrastructure, not code. The Maven cache in `actions/setup-java` reduces it. |
 
+## Update after the reassessment
+
+#39 was fixed after these measurements (test-first; 881 tests). The figures above are for
+`8836367` and were not remeasured; [`COVERAGE_HISTORY.md`](COVERAGE_HISTORY.md) has the row for the
+fix. No confirmed defect is open.
+
 ## Conclusion
 
 At the baseline, the tests covered 40% of the game logic and detected 40% of the changes made to
 it, and the five reported bugs had no tests. Now the tests cover 90% of the game logic and detect
-87% of the changes they reach. Every reported bug has a regression test, three more defects were
-found and fixed, and CI blocks new SpotBugs findings, high-priority PMD findings and drops in
+87% of the changes they reach. Every reported bug has a regression test, four more defects were
+found (three fixed by this measurement, #39 just after), and CI blocks new SpotBugs findings, high-priority PMD findings and drops in
 coverage below the gate. The largest risk left is the UI. It is small by design and recorded with
-a mitigation, together with one open P3 defect (#39) and the weaker classes listed above.
+a mitigation, together with the weaker classes listed above.
