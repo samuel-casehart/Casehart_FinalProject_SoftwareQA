@@ -15,8 +15,10 @@ the risk is kept small. It is listed as a remaining risk in the
 | `app` | Entry points: `HallsApp`, `Launcher`, and the `ReplayTool` command-line tool | 3 | 181 | 54 |
 | **Total** | | **18** | **1,474** | **613** |
 
-Lines and branches are JaCoCo's executable counts. All of them are at 0% coverage. They are 24% of
-the project's executable lines (1,474 of 6,164).
+Lines and branches are JaCoCo's executable counts. They are 24% of the project's executable lines
+(1,474 of 6,164). When this decision was made all of them were at 0% coverage. Since #45, the two
+pure helpers `InputMapper` and `Camera` are fully covered (26 lines, 22 branches), so UI line
+coverage is 1.8%; the screens, drawing and audio are still at 0%.
 
 ## Decision
 
@@ -57,10 +59,10 @@ the project's executable lines (1,474 of 6,164).
 
 | Risk | Where | Likelihood | Impact |
 |---|---|---|---|
-| A key is mapped to the wrong command, or to none | `InputMapper.fromKey`, `fromTyped` | Low: a short table, checked by playing | Medium: a control does the wrong thing |
+| A key is mapped to the wrong command, or to none | `InputMapper.fromKey`, `fromTyped` | Very low: every key is tested (`InputMapperTest`, #45) | Medium: a control does the wrong thing |
 | A mode in `keyPressed` swallows or misroutes a key (shop, perk, examine, pending item) | `GameView.keyPressed` | Low to medium: 39 paths, no tests | Medium: a control stops working in one mode |
 | A screen shows stale or wrong information | `GameView.refresh`, `drawMap`, `TitleScreen.draw` | Low | Low: the game state itself is correct |
-| The viewport is off by one at a floor edge | `Camera.origin` | Low | Low |
+| The viewport is off by one at a floor edge | `Camera.origin` | Very low: edges and small floors are tested (`CameraTest`, #45) | Low |
 | Saves, high scores or achievements fail to load at start-up | `HallsApp` | Low: the stores are tested (`SaveStoreTest`) | High: progress looks lost |
 | `ReplayTool` prints a wrong report | `app/ReplayTool` | Low | Low: a developer tool |
 
@@ -72,8 +74,11 @@ replayed from commands, not from the screen.
 - **Keep the UI thin.** New rules go into the engine with tests. Code review rejects game logic
   in a UI class.
 - **Test the pure helpers.** `InputMapper` and `Camera.origin` do not need a running toolkit
-  (`KeyCode` is a plain enum), so they can be unit tested like engine code. They decide which
-  command a key sends and what part of the floor is shown. This is tracked separately (see below).
+  (`KeyCode` is a plain enum), so they are unit tested like engine code (#45). They decide which
+  command a key sends and what part of the floor is shown. `InputMapperTest` (73 cases) checks
+  every key and typed symbol against the command's save token, and `CameraTest` (20) checks the
+  view at the floor's edges and on floors smaller than the window. PIT kills 10 of 11 mutants; the
+  survivor is equivalent (a floor exactly as wide as the view gives origin 0 either way).
 - **Smoke test the game by hand** after a change that touches the engine or the UI. Start it with
   `./mvnw -q compile javafx:run -Dseed=42` and check:
   1. The title screen appears; New Game asks for a name and starts on the first floor.
@@ -89,7 +94,7 @@ replayed from commands, not from the screen.
 
 ## Follow-up
 
-- #45 Unit test `InputMapper` and `Camera` (P4). This is the cheapest way to cut the risk in the
-  first and fourth rows above.
-- Splitting `GameView.keyPressed` into one method per mode would make it easier to read. It is
-  UI-only and untested, so it should wait until the key-to-command mapping is tested.
+- Done: #45 unit tested `InputMapper` and `Camera`, which lowered the risk in the first and fourth
+  rows above.
+- Splitting `GameView.keyPressed` into one method per mode would make it easier to read. Now that
+  the key-to-command mapping is tested, that is the next step if the UI changes again.

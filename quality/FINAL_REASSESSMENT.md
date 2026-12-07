@@ -267,7 +267,7 @@ The determinism tests (`DeterminismTest`, 46 save-and-replay runs) passed on eve
 
 | Risk | Evidence | Priority | Mitigation or next step |
 |---|---|---|---|
-| **UI code is untested** (`ui`, `ui.audio`, `app`) | 1,474 lines, 0% coverage, 1,974 mutants; `GameView.keyPressed` complexity 39 | P4 | Deliberate ([UI_COVERAGE_DECISION.md](UI_COVERAGE_DECISION.md), #19): thin UI, rules in the engine, manual smoke test. The pure helpers `InputMapper` and `Camera` can be unit tested (#45). |
+| **UI code is untested** (`ui`, `ui.audio`, `app`) | 1,474 lines, 0% coverage, 1,974 mutants; `GameView.keyPressed` complexity 39 | P4 | Deliberate ([UI_COVERAGE_DECISION.md](UI_COVERAGE_DECISION.md), #19): thin UI, rules in the engine, manual smoke test. The pure helpers `InputMapper` and `Camera` were unit tested after this reassessment (#45). |
 | ~~**Open defect #39**~~ | A confused player could end on a character's tile | P3 | **Fixed after this reassessment** (`fddb826`): test-first, PIT `MoveCommand` 67/67. |
 | **`Player` is weakly tested** | 83.4% lines but a 35.8% mutation score: 45 mutants survive, 41 not covered | P3 | Exact-value tests for levelling, perks and equipment. |
 | **Some logic classes have little or no coverage** | `Examiner` 0%, `ScoreCalculator` 0%, `CloseDoorCommand` 15%, `LifetimeStats` 48%, `BossAi` 53%, `CompanionAi` 22 survivors, `AchievementTracker` 19 survivors | P3–P4 | Tests in the same style as #10 and #35. The score and achievements affect only records, not the game state. |
@@ -282,6 +282,10 @@ The determinism tests (`DeterminismTest`, 46 save-and-replay runs) passed on eve
 #39 was fixed after these measurements (test-first; 881 tests). The figures above are for
 `8836367` and were not remeasured; [`COVERAGE_HISTORY.md`](COVERAGE_HISTORY.md) has the row for the
 fix. No confirmed defect is open.
+
+#45 then added unit tests for the UI helpers `InputMapper` and `Camera` (93 cases; both fully
+covered, PIT 10 of 11 with one equivalent survivor). After both changes: 974 tests, line coverage
+68.7%, branch coverage 68.7%, mutation score 47.6%, test strength 87.0%. No Issue is open.
 
 ## Conclusion
 
