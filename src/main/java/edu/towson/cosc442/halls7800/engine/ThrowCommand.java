@@ -15,7 +15,7 @@ import edu.towson.cosc442.halls7800.world.Position;
  *
  * @param slot the pack slot index (0 = 'a')
  */
-public record ThrowCommand(int slot) implements Command {
+public record ThrowCommand(int slot) implements ItemCommand {
 
     @Override
     public String encode() {
@@ -23,12 +23,8 @@ public record ThrowCommand(int slot) implements Command {
     }
 
     @Override
-    public CommandResult execute(GameSession session) {
+    public CommandResult executeOn(GameSession session, Item item) {
         Player player = session.player();
-        Item item = player.inventory().get(slot);
-        if (item == null) {
-            return CommandResult.rejected("You don't have that item.");
-        }
         if (!(item instanceof ThrownWeapon) && !(item instanceof Potion)) {
             return CommandResult.rejected("That isn't made for throwing.");
         }
