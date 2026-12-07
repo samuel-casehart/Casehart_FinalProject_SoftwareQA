@@ -22,7 +22,7 @@ import java.util.Set;
  * <p>Beyond the common creature statistics, the player has a pack, a wielded weapon and worn
  * armor (both of which stay in the pack), a purse of gold, and a hunger clock.
  */
-public class Player extends Creature {
+public final class Player extends Creature {
 
     /** Starting and base maximum HP. */
     public static final int STARTING_HP = 30;
