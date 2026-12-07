@@ -2,6 +2,9 @@ package edu.towson.cosc442.halls7800.engine;
 
 import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.world.Direction;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BiFunction;
 
 /**
  * Converts recorded tokens back into actions. A run recording is a list of tokens, one per player
@@ -17,6 +20,22 @@ import edu.towson.cosc442.halls7800.world.Direction;
  */
 public final class CommandCodec {
 
+    /** Codes of instant menu actions: not commands, but performed by {@link #apply}. */
+    private static final Set<String> MENU_CODES = Set.of("BUY", "SELL", "PERK", "SHOP");
+
+    /** How each command code builds its command from the code and its argument (null if none). */
+    private static final Map<String, BiFunction<String, String, Command>> COMMANDS = Map.of(
+            "M", (code, arg) -> new MoveCommand(Direction.valueOf(required(code, arg))),
+            "W", (code, arg) -> new WaitCommand(),
+            "F", (code, arg) -> new SearchCommand(),
+            "G", (code, arg) -> new PickUpCommand(),
+            "S", (code, arg) -> "D".equals(arg) ? StairsCommand.descend() : StairsCommand.ascend(),
+            "X", (code, arg) -> new CloseDoorCommand(
+                    "*".equals(required(code, arg)) ? null : Direction.valueOf(arg)),
+            "R", (code, arg) -> new DropCommand(Integer.parseInt(required(code, arg))),
+            "U", (code, arg) -> new UseItemCommand(Integer.parseInt(required(code, arg))),
+            "T", (code, arg) -> new ThrowCommand(Integer.parseInt(required(code, arg))));
+
     private CommandCodec() {
     }
 
@@ -25,29 +44,36 @@ public final class CommandCodec {
      *
      * @param token a token such as "M:NORTH", "W" or "U:3"
      * @return the command, or {@code null} if the token is a menu action instead
-     * @throws IllegalArgumentException if the token is malformed
+     * @throws IllegalArgumentException if the token is malformed: an unknown code, or a missing or
+     *     invalid argument
      */
     public static Command decode(String token) {
         String[] parts = token.trim().split(":", 2);
         String code = parts[0];
         String arg = parts.length > 1 ? parts[1] : null;
+        if (MENU_CODES.contains(code)) {
+            return null;
+        }
         try {
-            return switch (code) {
-                case "M" -> new MoveCommand(Direction.valueOf(arg));
-                case "W" -> new WaitCommand();
-                case "F" -> new SearchCommand();
-                case "G" -> new PickUpCommand();
-                case "S" -> "D".equals(arg) ? StairsCommand.descend() : StairsCommand.ascend();
-                case "X" -> new CloseDoorCommand("*".equals(arg) ? null : Direction.valueOf(arg));
-                case "R" -> new DropCommand(Integer.parseInt(arg));
-                case "U" -> new UseItemCommand(Integer.parseInt(arg));
-                case "T" -> new ThrowCommand(Integer.parseInt(arg));
-                case "BUY", "SELL", "PERK", "SHOP" -> null;
-                default -> throw new IllegalArgumentException("Unknown token '" + token + "'");
-            };
-        } catch (NullPointerException | IllegalArgumentException e) {
+            BiFunction<String, String, Command> parser = COMMANDS.get(code);
+            if (parser == null) {
+                throw new IllegalArgumentException("Unknown token '" + token + "'");
+            }
+            return parser.apply(code, arg);
+        } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Malformed token '" + token + "'", e);
         }
+    }
+
+    /**
+     * @return the argument
+     * @throws IllegalArgumentException if the code was given without one
+     */
+    private static String required(String code, String arg) {
+        if (arg == null) {
+            throw new IllegalArgumentException("Token '" + code + "' needs an argument");
+        }
+        return arg;
     }
 
     /**
