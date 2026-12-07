@@ -355,6 +355,24 @@ class MoveCommandTest {
         assertEquals(rat.maxHp(), rat.hp());
     }
 
+    /**
+     * Stumbling into a character is like stumbling into anything else in the way: the turn is
+     * used, nobody is talked to, and the player stays put rather than sharing the tile (#39).
+     */
+    @ParameterizedTest
+    @CsvSource({"SIGN, the signpost", "LOCKSMITH, Locksmith Taylor"})
+    void stumblingIntoACharacterTakesTheTurnWithoutMoving(Npc.Role role, String object) {
+        Position west = new Position(2, 2);
+        game.contents().addNpc(new Npc(role, west, "Mind the gap."));
+        confuse(0, 6);
+
+        CommandResult result = move(Direction.EAST);
+
+        assertEquals(new CommandResult(true, 100, "You stumble into " + object + "."), result);
+        assertEquals(START, game.player().position());
+        assertEquals(List.of(), eventTypes());
+    }
+
     @Test
     void stumblingIntoAMonsterAttacksIt() {
         Monster rat = new Monster(MonsterType.GIANT_RAT, new Position(2, 2), false);
