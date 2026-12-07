@@ -10,6 +10,7 @@ import edu.towson.cosc442.halls7800.progression.Perk;
 import edu.towson.cosc442.halls7800.quest.QuestLog;
 import edu.towson.cosc442.halls7800.quest.Shop;
 import edu.towson.cosc442.halls7800.entity.Player;
+import edu.towson.cosc442.halls7800.entity.Professor;
 import edu.towson.cosc442.halls7800.item.Identification;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.item.ItemGenerator;
@@ -101,6 +102,9 @@ public class GameSession {
         scheduleMonstersOnCurrentFloor();
         refreshVisibility();
         message(floorSource.welcomeMessage());
+        if (player.isProfessor()) {
+            message(Professor.GREETING);
+        }
     }
 
     /**

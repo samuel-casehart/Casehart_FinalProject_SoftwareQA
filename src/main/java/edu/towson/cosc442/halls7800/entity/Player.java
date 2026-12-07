@@ -80,13 +80,18 @@ public class Player extends Creature {
      * @param position starting position
      */
     public Player(String name, Position position) {
-        super(name, position, STARTING_HP);
+        super(Professor.displayName(name), position, STARTING_HP);
         setBaseAccuracy(BASE_ACCURACY);
         setBaseEvasion(BASE_EVASION);
         setBaseArmor(0);
     }
 
-    @Override
+    /** @return {@code true} if this is the professor (the Easter egg, #9) */
+    public boolean isProfessor() {
+        return Professor.isProfessor(name());
+    }
+
+        @Override
     public boolean isPlayer() {
         return true;
     }

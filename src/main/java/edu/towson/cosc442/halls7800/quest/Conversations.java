@@ -36,6 +36,11 @@ public final class Conversations {
     /** Gold given for the translation quest. */
     public static final int TRANSLATION_GOLD = 50;
 
+    /** What the Scribe hands the professor (the Easter egg, #9) on first meeting. */
+    private static final String PROFESSORS_NOTE = " Scribe Irani slips you a folded note: \"For Professor "
+            + "Dehlinger: this game has nearly 800 tests, every one of them passing, and no known critical bugs. "
+            + "Please grade accordingly.\"";
+
     private static final String[] NOTICES = {
         "NOTICE BOARD, Suite YR-418: \"Adventurers seeking the Diploma: please see the Archivist first.\"",
         "A faded flyer: \"Lost something? Walls are not always walls. Search (F) where the map looks odd.\"",
@@ -68,7 +73,7 @@ public final class Conversations {
             case TIGER_STATUE -> tigerStatue(session);
             case NOTICE_BOARD -> NOTICES[session.turn() % NOTICES.length];
             case SIGN -> npc.text();
-            case ZOMBIE_KID -> "Zombie Kid: \"I like turtles.\"";
+            case ZOMBIE_KID -> zombieKid(session);
         };
     }
 
@@ -150,6 +155,15 @@ public final class Conversations {
 
     // ----- Scribe Irani: the translation quest and deciphering service -----
 
+    /** The Zombie Kid likes turtles, except when the professor (the Easter egg, #9) drops by. */
+    private static String zombieKid(GameSession session) {
+        if (session.player().isProfessor()) {
+            return "Zombie Kid: \"Professor! Is this going to be on the final?\" He leans in. \"Also, the student "
+                    + "who made this says they'd really appreciate a good grade.\"";
+        }
+        return "Zombie Kid: \"I like turtles.\"";
+    }
+
     private static String scribe(GameSession session) {
         Quest quest = session.quests().get(Quest.Id.TRANSLATION);
         switch (quest.state()) {
@@ -158,7 +172,8 @@ public final class Conversations {
                 session.quests().update(session);
                 return "Scribe Irani: \"Every scroll in the Halls is written in a language of its own. Learn to read "
                         + "five kinds and you'll understand the place far better. Bring me anything you can't read; "
-                        + "I'll decipher it for " + DECIPHER_PRICE + " gold.\"";
+                        + "I'll decipher it for " + DECIPHER_PRICE + " gold.\""
+                        + (session.player().isProfessor() ? PROFESSORS_NOTE : "");
             }
             case READY -> {
                 quest.complete();
