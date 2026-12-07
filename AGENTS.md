@@ -80,8 +80,9 @@ The full procedure is in [`QUALITY_PLAN.md`](QUALITY_PLAN.md). The essentials:
 - **Test behavior through public entry points** (`GameSession`, commands, seeds), not private
   details, so tests survive refactoring.
 - **Control randomness.** Use `ScriptedRng` (in `src/test/.../util/`) for unit tests: script each
-  roll and comment what it means. Use fixed seeds (`GameFactory.newGame(seed, name, difficulty)`) for
-  whole-game tests.
+  roll and comment what it means. Where the code makes too many rolls to script (item generation),
+  use `ConstantRng.lowest()` / `highest()`, which always choose the first or last option. Use fixed
+  seeds (`GameFactory.newGame(seed, name, difficulty)`) for whole-game tests.
 - **Build small worlds with `FixedFloorSource`.** Draw a floor as strings (`#` wall, `.` floor, `@`
   player, `+` closed door, `>`/`<` stairs; the full list is `Terrain.symbol()`) instead of relying on
   generated dungeons. See `GameSessionTest`.
