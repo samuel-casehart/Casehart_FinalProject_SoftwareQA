@@ -10,7 +10,7 @@ import edu.towson.cosc442.halls7800.item.Item;
  *
  * @param slot the pack slot index (0 = 'a')
  */
-public record DropCommand(int slot) implements Command {
+public record DropCommand(int slot) implements ItemCommand {
 
     @Override
     public String encode() {
@@ -18,12 +18,8 @@ public record DropCommand(int slot) implements Command {
     }
 
     @Override
-    public CommandResult execute(GameSession session) {
+    public CommandResult executeOn(GameSession session, Item item) {
         Player player = session.player();
-        Item item = player.inventory().get(slot);
-        if (item == null) {
-            return CommandResult.rejected("You don't have that item.");
-        }
         if (player.isEquipped(item)) {
             if (item instanceof EquippableItem e && e.isCursed()) {
                 return CommandResult.rejected("The cursed " + session.describe(item).replaceFirst("^an? ", "")

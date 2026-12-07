@@ -34,7 +34,7 @@ public final class WandZapper {
      */
     public static CommandResult zap(GameSession session, Wand wand) {
         Player player = session.player();
-        Monster aim = nearestTarget(session);
+        Monster aim = Targeting.nearestVisible(session, Wand.RANGE);
         if (aim == null) {
             return CommandResult.rejected("There is nothing in view to zap.");
         }
@@ -79,20 +79,5 @@ public final class WandZapper {
         session.message(outcome == EffectManager.Outcome.RESISTED || outcome == EffectManager.Outcome.CANCELED
                 ? target.subject() + " shrugs off the bolt."
                 : target.subject() + " " + target.verb("are") + " " + word + "!");
-    }
-
-    private static Monster nearestTarget(GameSession session) {
-        Position from = session.player().position();
-        Monster best = null;
-        int bestDistance = Integer.MAX_VALUE;
-        for (Monster m : session.monsters()) {
-            int d = from.distanceTo(m.position());
-            if (d <= Wand.RANGE && d < bestDistance && session.currentFloor().isVisible(m.position())
-                    && LineOfSight.isClear(session.floor(), from, m.position())) {
-                best = m;
-                bestDistance = d;
-            }
-        }
-        return best;
     }
 }

@@ -30,7 +30,7 @@ import java.util.List;
  *
  * @param slot the pack slot index (0 = 'a')
  */
-public record UseItemCommand(int slot) implements Command {
+public record UseItemCommand(int slot) implements ItemCommand {
 
     /** Turns that a scroll of code review terrifies monsters. */
     public static final int FEAR_TURNS = 10;
@@ -41,12 +41,8 @@ public record UseItemCommand(int slot) implements Command {
     }
 
     @Override
-    public CommandResult execute(GameSession session) {
+    public CommandResult executeOn(GameSession session, Item item) {
         Player player = session.player();
-        Item item = player.inventory().get(slot);
-        if (item == null) {
-            return CommandResult.rejected("You don't have that item.");
-        }
         if (item instanceof Weapon weapon) {
             return toggleWeapon(session, player, weapon);
         }
