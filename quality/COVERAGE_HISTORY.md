@@ -42,6 +42,7 @@ explains why (#19).
 | 2026-12-06 | b6a86e5 | #17 `CommandCodec` checks for a missing argument; `CommandCodecTest` | 879 | 68.2% | 67.9% | 89.6% | 83.6% | 47.3%* | 87.0%* |
 | 2026-12-06 | 3f2e67d | #18 SpotBugs triage: 20 classes made final, 19 findings excluded with reasons, CI gate | 879 | 68.2% | 67.9% | 89.6% | 83.6% | 47.3%* | 87.0%* |
 | 2026-12-06 | 8836367 | Phase 8 final reassessment, measured on `main` after #19 (PIT with `-Dthreads=4`, as at the baseline) | 879 | 68.2% | 67.9% | 89.6% | 83.6% | 47.3%* | 87.0%* |
+| 2026-12-06 | fddb826 | #39 fix: a confused stumble into a character takes the turn without moving | 881 | 68.2% | 68.0% | 89.7% | 83.8% | 47.4%* | 87.0%* |
 
 \* Measured with the light determinism suite that PIT uses (2 seeds, 300 actions; see
 `DeterminismTest.LIGHT`). The determinism tests run a lot of code but only compare the game with
