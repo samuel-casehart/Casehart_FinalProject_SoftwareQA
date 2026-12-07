@@ -135,7 +135,8 @@ classes the #13 extractions created.
 | GodClass | flagged | flagged |
 
 The refactor would not have had numbers without the tool. CBO stayed at 40, and `GameSession` is
-still flagged as a God class, so #13 is left open.
+still flagged as a God class. #13 was later closed with that accepted: `GameSession` is the stable
+public API that the commands and the UI use, and splitting it further was judged riskier than useful.
 
 **#14 — the most complex non-UI methods.** These are the candidates, by cyclomatic complexity:
 
@@ -162,6 +163,28 @@ every change.
 **Other design flags** (no Issue yet):
 - God classes: `MonsterAi`, `RoomDecorator`, `Floor`, `LifetimeStats`, `TileRenderer` (UI).
 - High coupling: `GameView` (34, UI) and `ItemGenerator` (27).
+
+## Results by the end of the project
+
+The numbers above were taken after #13. By the final reassessment (Phase 8), the other Issues that
+PMD measured were also done:
+
+| Metric | Baseline | Final reassessment |
+|---|---|---|
+| Methods with complexity ≥ 20 outside UI | 3 | **0** |
+| Highest method complexity outside UI | 22 (`MonsterAi.takeTurn`) | **17** (`AchievementTracker.check`) |
+| `GameSession` WMC | 153 | **105** |
+| CPD duplicated blocks / lines | 7 / 80 | **4 / 53** |
+| God classes | 6 | 7 |
+
+- **#14** split `MonsterAi.takeTurn`, `MoveCommand.execute`, `Combat.attackWith` and
+  `Traps.trigger`, and **#17** took `CommandCodec.decode` from 20 to 7.
+- **#15** removed every duplicate in `engine/`, including the one #8 introduced. The 4 left are
+  similar item classes and two small UI copies.
+- **God classes rose by one.** The Easter egg (#9) pushed `Conversations` over PMD's threshold. It
+  is fully tested (every mutant killed), so this was recorded rather than split.
+
+The full comparison is in [`FINAL_REASSESSMENT.md`](FINAL_REASSESSMENT.md#pmd-complexity-and-design).
 
 ## Limitations
 

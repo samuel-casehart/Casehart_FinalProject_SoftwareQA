@@ -42,11 +42,29 @@ The build also declares these plugins:
 ```
 
 A GitHub Actions workflow in `.github/workflows/quality.yml` runs on every push and pull request. It
-builds the project, runs the tests with a JaCoCo coverage gate (`./mvnw verify`), runs SpotBugs and PMD/CPD
-(failing on high-priority findings) and PIT, uploads each report, and summarizes the results against
-the baseline in `quality/baseline/metrics.json`.
+builds the project, runs the tests with a JaCoCo coverage gate (`./mvnw verify`), runs SpotBugs (failing
+on any finding not accepted in `quality/spotbugs-exclude.xml`), PMD/CPD (failing on high-priority
+findings) and PIT, uploads each report, and summarizes the results against the baseline in
+`quality/baseline/`.
 
 The first run takes a minute or two while dependencies download.
+
+## Quality engineering
+
+This repository is a COSC 442 software quality project: the AI-developed beta was measured, its
+reported bugs were fixed test-first, and its tests, design and CI were improved, with the evidence
+kept here. The work itself is tracked in the repository's GitHub Issues and pull requests.
+
+| Document | What it holds |
+|---|---|
+| [`QUALITY_PLAN.md`](QUALITY_PLAN.md) | The order of the work and how new findings are triaged |
+| [`AGENTS.md`](AGENTS.md) | Rules for AI agents (and people) working in this repository |
+| [`quality/baseline/`](quality/baseline/) | The starting metrics |
+| [`quality/FINAL_REASSESSMENT.md`](quality/FINAL_REASSESSMENT.md) | Every baseline measure rerun and compared, and the remaining risks |
+| [`quality/ISSUE_LOG.md`](quality/ISSUE_LOG.md) | Every defect: how it was found, its root cause, the fix and the regression test |
+| [`quality/COVERAGE_HISTORY.md`](quality/COVERAGE_HISTORY.md) | Tests, coverage and mutation score after each change |
+| [`quality/TASK4_PMD.md`](quality/TASK4_PMD.md) | The new tool, PMD with CPD, and what it measured |
+| [`quality/UI_COVERAGE_DECISION.md`](quality/UI_COVERAGE_DECISION.md) | Why UI code is outside the coverage targets |
 
 ## Seeds, saves and replays
 
