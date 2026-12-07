@@ -44,7 +44,7 @@ class ResidentPlacerTest {
     /** Every resident stands on an open tile of the Atrium as drawn. */
     @Test
     void theAtriumResidentsMatchTheAtriumLayout() {
-        Floor atrium = FloorParser.parse("Atrium", 0, FixedLayouts.ATRIUM);
+        Floor atrium = FloorParser.parse("Atrium", 0, FixedLayouts.ATRIUM.toArray(String[]::new));
 
         ResidentPlacer.placeAtriumResidents(contents);
 

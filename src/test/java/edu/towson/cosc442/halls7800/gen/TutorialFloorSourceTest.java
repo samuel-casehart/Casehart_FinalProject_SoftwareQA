@@ -31,7 +31,7 @@ class TutorialFloorSourceTest {
     void orientationIsOneHandDrawnFloor() {
         assertEquals("Orientation Hall", floor.name());
         assertEquals(0, floor.depth());
-        assertEquals(FixedLayouts.ORIENTATION.length, floor.height());
+        assertEquals(FixedLayouts.ORIENTATION.size(), floor.height());
         assertEquals(0, source.deepestDepth());
         assertTrue(source.isTutorial());
         assertEquals("Welcome to Towson University Orientation! Walk into the sign to the northeast to begin.",

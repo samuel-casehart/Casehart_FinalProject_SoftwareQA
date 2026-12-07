@@ -2,10 +2,12 @@ package edu.towson.cosc442.halls7800.gen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import edu.towson.cosc442.halls7800.world.Floor;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -49,5 +51,14 @@ class FixedLayoutsTest {
         assertEquals(new Position(42, 4), orientation.exit());
         assertEquals(1, orientation.count(Terrain.SECRET_DOOR));
         assertEquals("233993e0c276c744", DungeonGeneratorTest.fingerprint(orientation));
+    }
+
+    /** No code can redraw a layout: a change would carry over to every later game in the process. */
+    @Test
+    void theLayoutsCannotBeChanged() {
+        for (List<String> layout : List.of(FixedLayouts.ATRIUM, FixedLayouts.SANCTUM, FixedLayouts.ORIENTATION)) {
+            assertThrows(UnsupportedOperationException.class, () -> layout.set(0, "#"));
+            assertThrows(UnsupportedOperationException.class, () -> layout.add("#"));
+        }
     }
 }
